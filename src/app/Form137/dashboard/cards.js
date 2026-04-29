@@ -68,7 +68,7 @@ export default function Form137Cards() {
       value: stats.total.count, 
       growth: stats.total.growth,
       icon: 'bi bi-file-earmark-person', 
-      iconBg: '#faae2b'
+      iconBg: '#0a2455'
     },
     { 
       label: "Released", 
@@ -90,7 +90,7 @@ export default function Form137Cards() {
     <div className="row row-cols-1 g-3">
       {statCards.map((stat, index) => (
         <div className="col" key={index}>
-          <div className="card shadow-sm border p-2 rounded-0 bg-white">
+          <div className="card shadow-sm border-0 p-1 rounded bg-white">
             <div className="card-body">
               <div className="d-flex align-items-center justify-content-between">
                 <div>
@@ -107,8 +107,8 @@ export default function Form137Cards() {
                 </div>
                 <div 
                   className="rounded-3 d-flex align-items-center justify-content-center" 
-                  style={{ width: '35px', height: '30px', backgroundColor: stat.iconBg }}>
-                  <i className={`${stat.icon} fs-5 text-white`}></i>
+                  style={{ width: '25px', height: '25px', backgroundColor: stat.iconBg }}>
+                  <i className={`${stat.icon} text-white`}></i>
                 </div>
               </div>
 

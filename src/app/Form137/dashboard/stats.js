@@ -107,16 +107,16 @@ export default function Form137LineChart() {
   };
 
   return (
-    <div className="card shadow-sm border rounded-0 bg-white">
+    <div className="card shadow-sm border-0 rounded bg-white">
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <p className="fw-bold text-muted mb-0 text-uppercase" style={{ letterSpacing: '1px' }}>
-            Annual Release Trend
+            Release Trend
           </p>
           <span className="badge bg-light text-primary border border-primary-subtle">Full Year</span>
         </div>
         
-        <div style={{ height: '317px' }}>
+        <div style={{ height: '290px' }}>
           {loading ? (
             <div className="h-100 d-flex align-items-center justify-content-center">
               <div className="spinner-border text-primary" role="status"></div>

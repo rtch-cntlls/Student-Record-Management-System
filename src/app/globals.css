@@ -158,7 +158,7 @@ input::placeholder{
   color: #0a2455 !important;
 }
 
-.bg-released {
+.bg-print {
   background-color: #0091ff !important;
   color: white !important;
 }
@@ -170,4 +170,55 @@ input::placeholder{
 
 .text-logo{
   color: #4550ec !important;
+}
+
+.sidebar-container {
+  width: 200px;
+  min-width: 200px;
+  transition: transform 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .sidebar-container {
+    position: fixed;
+    left: 0;
+    transform: translateX(-100%);
+    height: 100vh;
+    z-index: 1040;
+    background: white;
+  }
+  .sidebar-container.show {
+    transform: translateX(0);
+  }
+}
+
+.responsive-container {
+  max-width: 160px;
+}
+
+.responsive-select {
+  padding-left: 3rem; 
+}
+
+@media (max-width: 767px) {
+  .responsive-container {
+    max-width: 45px; 
+  }
+
+  .responsive-select {
+    padding-left: 0 !important;
+    text-indent: -9999px; 
+    width: 45px;
+    appearance: none;
+  }
+
+  .responsive-select {
+    background-image: none !important;
+  }
+}
+
+.select-filter option {
+  padding: 10px; 
+  font-size: 1rem;
+  background-color: #fff;
 }

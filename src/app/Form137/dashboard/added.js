@@ -40,7 +40,7 @@ export default function RecentAdded() {
   };
 
   return (
-    <div className="card shadow-sm border rounded bg-white">
+    <div className="card shadow-sm border-0 rounded bg-white">
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <p className="fw-bold mb-0 text-muted text-uppercase" style={{ letterSpacing: '1px' }}>

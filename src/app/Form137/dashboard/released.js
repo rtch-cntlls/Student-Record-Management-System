@@ -41,7 +41,7 @@ export default function RecentReleased() {
   };
 
   return (
-    <div className="card shadow-sm border rounded bg-white">
+    <div className="card shadow-sm border-0 rounded bg-white">
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <p className="fw-bold text-muted mb-0 text-uppercase" style={{ letterSpacing: '1px' }}>

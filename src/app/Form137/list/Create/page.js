@@ -140,7 +140,7 @@ export default function CreateStudent() {
                         <label className="form-label fw-bold text-dark small mb-2">Record Status</label>
                         <select 
                           name="status" 
-                          className="form-select form-select-sm border-0 bg-light fw-medium" 
+                          className="form-select form-select-sm border bg-light fw-medium" 
                           value={formData.status} 
                           onChange={handleChange} >
                           <option value="Pending">🟡 Pending Review</option>
@@ -173,8 +173,8 @@ export default function CreateStudent() {
                     <button 
                       type="submit" 
                       disabled={loading} 
-                      className="btn btn-primary btn-sm w-100 rounded-3 fw-bold py-2 shadow-sm border-0"
-                      style={{ transition: 'all 0.2s ease' }} >
+                      className="btn bg-purple btn-sm w-100 rounded-3 py-2 shadow-sm border-0"
+                      style={{ transition: 'all 0.2s ease', fontSize: '12px' }} >
                       {loading ? (
                         <span className="spinner-border spinner-border-sm me-2"></span>
                       ) : (

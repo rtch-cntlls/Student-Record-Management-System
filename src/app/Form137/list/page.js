@@ -16,193 +16,172 @@ export default function StudentList() {
   } = useStudentList();
 
   return (
-    <div className="d-flex min-vh-100">
+    <div className="d-flex min-vh-100 bg-light">
       <Sidebar />
-      <div className="d-flex flex-column flex-grow-1 bg-light">
+      <div className="d-flex flex-column flex-grow-1">
         <Header />
-        <main className="flex-grow-1 p-lg-4">
-          <div className="mx-auto">
-            <div className="d-flex justify-content-between align-items-end mb-3">
-              <div>
-                <div className="d-flex align-items-center gap-2 mb-1">
+        
+        <main className="flex-grow-1 p-3 p-lg-4">
+          <div className="container-fluid p-0">
+        
+            <div className="row align-items-center mb-4">
+              <div className="col-md-6">
+                <div className="d-flex align-items-center gap-3 mb-1">
                   <h5 className="fw-bold text-custom mb-0">Student Records</h5>
-                  <span className="badge bg-light text-muted border rounded-pill fw-normal px-3">
-                    {totalCount} Records Found
+                  <span className="badge rounded-pill bg-white border text-success px-3 shadow-sm">
+                    {totalCount.toLocaleString()} Total
                   </span>
                 </div>
-                <p className="text-muted small mb-0">Overview of all student Form 137 documents.</p>
+                <p className="text-muted small mb-0">Manage and track student Form 137 documentation status.</p>
+              </div>
+              
+              <div className="col-md-6 d-flex justify-content-md-end gap-2 mt-3 mt-md-0">
+                <button  style={{ fontSize: '12px'}}
+                  className="btn bg-purple border btn-sm px-3 d-flex align-items-center gap-2"
+                  onClick={() => window.location.reload()} >
+                  <i className="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+
+                <button 
+                  className="btn bg-purple btn-sm px-3 d-flex align-items-center gap-2" 
+                    style={{ fontSize: '12px'}}
+                    onClick={() => router.push('/Form137/list/Upload')} >
+                     <i className="bi bi-arrow-up"></i>
+                  <span>Import</span>
+                </button>
+               
+                <button   style={{ fontSize: '12px' }}
+                  className="btn bg-purple btn-sm px-3 d-flex align-items-center gap-2"
+                  onClick={() => router.push('/Form137/list/Create')}  >
+                  <i className="bi bi-plus-lg"></i> New Record
+                </button>
               </div>
             </div>
 
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-              <div className="d-flex gap-2 flex-grow-1" style={{ maxWidth: "650px" }}>
-                <div className="input-group shadow-sm border rounded-pill overflow-hidden" 
-                  style={{ maxWidth: "450px", backgroundColor: "#fff", transition: "all 0.2s ease" }}>
-
-                  <span className="input-group-text bg-white border-0 pe-1 ps-3">
-                    <i className="bi bi-search text-muted" style={{ fontSize: '0.85rem' }}></i>
-                  </span>
-
-                  <input  type="text"  className="form-control border-0 shadow-none"
-                    placeholder="Search anything..."  style={{   fontSize: '13px' }}
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}  /> 
-                  {searchTerm && (
-                    <button 
-                      className="btn btn-link border-0 pe-3 text-decoration-none" 
-                      onClick={() => setSearchTerm("")}
-                      style={{ transition: "transform 0.2s" }}
-                      onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.1)"}
-                      onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"} >
-                      <i className="bi bi-x-circle-fill text-secondary" style={{ fontSize: '0.9rem', opacity: '0.7' }}></i>
-                    </button>
-                  )}
-                </div>
-
-                <div className="position-relative" style={{ maxWidth: "160px" }}>
-                  <i className="bi bi-funnel position-absolute start-0 top-50 translate-middle-y ms-3 text-muted" 
-                    style={{ zIndex: 5, pointerEvents: 'none', fontSize: '0.85rem' }}>
-                  </i>
+            <div className="card border-0 mb-3">
+              <div className="card-body py-2 px-3"> 
+                <div className="row g-2 align-items-center">
+                  <div className="col-lg-4 col-md-5">
+                    <div className="position-relative" style={{ maxWidth: "350px", width: "100%" }}>
+                      <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                      <input 
+                        type="text" 
+                        className="form-control ps-5 shadow-sm" 
+                        placeholder="Filter by student name..."
+                        style={{ borderRadius: '10px', fontSize: '0.9rem' }}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </div>
+                  </div>
                   
-                  <select 
-                    className="form-select shadow-sm border ps-5" 
-                     style={{  fontSize: '13px' }}
-                    value={selectedSY} 
-                    onChange={(e) => setSelectedSY(e.target.value)} >
-                    <option value="">Year</option>
-                    {uniqueSY.map(year => (
-                      <optgroup key={year} label="">
-                        <option value={year}>{year}</option>
-                      </optgroup>
-                    ))}
-                  </select>
+                  <div className="col-lg-2 col-md-3">
+                    <select 
+                      className="form-select form-select-sm bg-light border" 
+                      style={{ fontSize: '12px', height: '31px' }}
+                      value={selectedSY} 
+                      onChange={(e) => setSelectedSY(e.target.value)} >
+                      <option value="">Year</option>
+                      {uniqueSY.map(year => <option key={year} value={year}>{year}</option>)}
+                    </select>
+                  </div>
+
                 </div>
-              </div>
-
-              <div className="d-flex gap-2">
-                <button 
-                  className="btn btn-custom border-secondary-subtle btn-sm d-flex align-items-center px-3 shadow-sm"
-                  onClick={() => window.location.reload()} 
-                  title="Refresh List" >
-                  <i className="bi bi-arrow-clockwise"></i>
-                </button>
-
-                <button 
-                  className="btn btn-custom border-secondary btn-sm d-flex align-items-center gap-1 py-1 px-4 shadow-sm"
-                  onClick={() => router.push('/Form137/list/Upload')}>
-                  <i className="bi bi-cloud-arrow-up"></i>
-                  <span style={{ fontSize: '0.75rem' }}>Import</span>
-                </button>
-                
-                <button 
-                  className="btn btn-custom border-secondary btn-sm d-flex align-items-center gap-1 py-1 px-4 shadow-sm"
-                  onClick={() => router.push('/Form137/list/Create')}>
-                  <i className="bi bi-person-plus"></i>
-                  <span style={{ fontSize: '0.75rem' }}>Insert New Record</span>
-                </button>
               </div>
             </div>
 
-            <div className="card border shadow-sm rounded overflow-hidden">
-              <div className="table-responsive">
-                <table className="table table-hover align-middle mb-0">
-                  <thead className="bg-light-subtle">
+            <div className="card border rounded-0 shadow-sm overflow-hidden">
+              <div className="table-responsive" style={{ minHeight: '400px' }}>
+                <table className="table align-middle mb-0">
+                  <thead className="table-light border-bottom">
                     <tr>
-                      <th className="ps-4 py-3 text-dark small text-uppercase fw-bold" 
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}>
-                        <div className="d-flex align-items-center gap-2">
+                      <th className="ps-4 py-3 text-secondary small text-uppercase fw-bold" style={{ width: '40%' }}>
+                        <div 
+                          className="d-flex align-items-center gap-2 cursor-pointer" 
+                          onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                          style={{ cursor: 'pointer' }}  >
                           Student Name
-                          <i className={`bi bi-sort-alpha-${sortOrder === 'asc' ? 'down' : 'up-alt'}`}></i>
+                          <i className={`bi bi-sort-alpha-${sortOrder === 'asc' ? 'down' : 'up-alt'} text-primary`}></i>
                         </div>
                       </th>
-                      <th className="py-3 text-dark small text-uppercase fw-bold text-center">S.Y.</th>
-                      <th className="py-3 text-dark small text-uppercase fw-bold">Status</th>
-                      <th className="text-center py-3 pe-4 text-dark small text-uppercase fw-bold">Actions</th>
+                      <th className="py-3 text-secondary small text-uppercase fw-bold text-center">S.Y. Graduated</th>
+                      <th className="py-3 text-secondary small text-uppercase fw-bold">Status</th>
+                      <th className="py-3 pe-4 text-secondary small text-uppercase fw-bold text-end">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {loading ? (
-                      <tr><td colSpan="5" className="text-center py-5"><div className="spinner-grow text-primary"></div></td></tr>
+                  {loading ? (
+                      <tr>
+                        <td colSpan="5" className="py-5 border-0">
+                          <div className="d-flex flex-column align-items-center justify-content-center py-5">
+                            <div 
+                              className="spinner-border text-primary-emphasis mb-3" 
+                              style={{ width: '2.5rem', height: '2.5rem', borderWidth: '3px' }} 
+                              role="status"
+                            >
+                              <span className="visually-hidden">Loading...</span>
+                            </div>
+                            <span className="text-muted fw-medium" style={{ fontSize: '13px', letterSpacing: '0.5px' }}>
+                              Fetching records...
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
                     ) : currentRecords.length === 0 ? (
-                        <tr>
-                          <td colSpan="5" className="text-center py-5 text-muted">
-                            <i className="bi bi-inbox fs-1"></i>
-                            <p>No records found.</p>
-                          </td>
-                        </tr>
+                      <tr>
+                        <td colSpan="4" className="text-center py-5">
+                          <div className="py-5">
+                            <i className="bi bi-clock-history display-1 text-light-emphasis"></i>
+                            <h5 className="mt-3 text-dark fw-semibold">No records found</h5>
+                            <p className="text-muted small">Try adjusting your search or check back later.</p>
+                          </div>
+                        </td>
+                      </tr>
                     ) : (
                       currentRecords.map((student) => (
                         <tr key={student.id}>
-                         <td className="ps-4" style={{ cursor: 'pointer' }} onClick={() => handleEditClick(student)}>
-                            <div className="d-flex align-items-center">
-                              <div className="bg-purple text-white d-flex align-items-center justify-content-center rounded-circle me-3"
-                                  style={{ width: '33px', height: '33px' }}>
-                                {student.full_name?.[0]}
+                          <td className="ps-4 py-3">
+                            <div className="d-flex align-items-center" onClick={() => handleEditClick(student)} style={{ cursor: 'pointer' }}>
+                              <div className="bg-purple text-white d-none d-sm-flex align-items-center justify-content-center rounded-circle me-2 me-md-3"
+                                  style={{ width: '30px', height: '30px', minWidth: '30px' }}>
+                                {student.full_name?.[0].toUpperCase()}
                               </div>
-                              <div className="text-dark text-capitalize fw-semibold text-decoration-none hover-primary">
-                                {student.full_name?.toUpperCase()}
+                              <div>
+                                <div className="fw-bold text-dark text-capitalize">{student.full_name?.toUpperCase()}</div>
                               </div>
                             </div>
                           </td>
-                          <td className="text-center">{student.sy_graduated || "—"}</td>
-                          {/* <td>
-                            <span className={`badge rounded-pill ${student.status === "Released" ? "bg-success-subtle text-success" : "bg-secondary text-white"}`}
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => handleStatusChange(student)}>
-                              <i className="bi bi-pencil-square me-1"></i> {student.status}
+                          <td className="text-center text-muted fw-medium">{student.sy_graduated || "N/A"}</td>
+                          <td>
+                            <span className={`badge rounded-pill px-3 py-2 ${
+                              student.status === "Released" ? "bg-success-subtle text-success" : "bg-warning-subtle text-dark"
+                            }`}>
+                              <i className={`bi bi-circle-fill me-1 small ${student.status === "Released" ? "text-success" : "text-warning"}`}></i>
+                              {student.status}
                             </span>
-                          </td> */}
-                        <td>
-                          <span 
-                            className={`badge rounded-pill ${student.status === "Released" ?
-                             "bg-success text-white" : "bg-dark text-white"}`}  >
-                            {student.status}
-                          </span>
-                        </td>
-                          {/* <td className="text-end pe-4">
-                            <div className="d-flex justify-content-end gap-2">
-                              <button className="btn btn-outline-success btn-sm" onClick={() => handleView(student.form_137_url)}><i className="bi bi-eye"></i> View</button>
-                              <button className="btn btn-outline-primary btn-sm" onClick={() => handlePrint(student)}><i className="bi bi-printer"></i> Print</button>
-                              <button className="btn btn-outline-danger btn-sm" onClick={() => handleArchive(student.id)}><i className="bi bi-archive"></i> Archive</button>
-                            </div>
-                          </td> */}
-                          <td className="text-end pe-4">
-                            <div className="d-flex justify-content-end gap-2">
+                          </td>
+                          <td className="pe-4 text-end">
+                            <div className="btn-group shadow-sm">
                               {student.form_137_url ? (
                                 <>
-                                  <button 
-                                    className="btn btn-success px-3 btn-sm"
-                                    style={{ fontSize: '0.75rem' }}
-                                    onClick={() => handleStatusChange(student)}>
-                                    <i className="bi bi-check-circle"></i> Release
+                                  <button className="btn btn-white btn-sm" title="View" onClick={() => handleView(student.form_137_url)}>
+                                    <i className="bi bi-eye"></i>
                                   </button>
-                                  <button 
-                                    className="btn bg-purple px-4 btn-sm" 
-                                    style={{ fontSize: '0.75rem' }}
-                                    onClick={() => handleView(student.form_137_url)} >
-                                    <i className="bi bi-eye"></i> View
+                                  <button className="btn btn-white btn-sm" title="Print" onClick={() => handlePrint(student)}>
+                                    <i className="bi bi-printer"></i>
                                   </button>
-                                  <button
-                                    className="btn bg-released px-4 btn-sm"
-                                    style={{ fontSize: '0.75rem' }}
-                                    onClick={() => handlePrint(student)} >
-                                    <i className="bi bi-printer"></i> Print
+                                  <button className="btn btn-white btn-sm" title="Release" onClick={() => handleStatusChange(student)}>
+                                    <i className="bi bi-send text-success"></i>
                                   </button>
-                                  {/* <button 
-                                    className="btn btn-outline-danger btn-sm" 
-                                    onClick={() => handleArchive(student.id)}>
-                                      <i className="bi bi-archive"></i> Archive
-                                  </button> */}
-
+                                  <button className="btn btn-white btn-sm" title="Archive" onClick={() => handleArchive(student.id)}>
+                                    <i className="bi bi-archive text-danger"></i>
+                                  </button>
                                 </>
                               ) : (
                                 <button 
-                                  className="btn btn-custom border-secondary shadow-sm btn-sm d-flex align-items-center gap-1"
-                                  style={{ fontSize: '0.75rem' }}
-                                  onClick={() => router.push(`/Form137/list/Update?id=${student.id}`)} >
-                                  <i className="bi bi-cloud-arrow-up"></i>
-                                  <span>Upload File</span>
+                                  className="btn btn-custom border-secondary btn-sm px-3" style={{ fontSize: '12px' }}
+                                  onClick={() => router.push(`/Form137/list/Update?id=${student.id}`)}  >
+                                  <i className="bi bi-upload me-1"></i> Upload
                                 </button>
                               )}
                             </div>
@@ -215,40 +194,15 @@ export default function StudentList() {
               </div>
 
               {!loading && totalPages > 1 && (
-                <div className="card-footer bg-white border-top-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                <div className="card-footer bg-white border-top-0 py-3 px-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
                   <small className="text-muted">Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></small>
                   <nav>
                     <ul className="pagination pagination-sm mb-0 gap-1">
                       <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
-                        <button className="page-link border-0 bg-light text-dark" onClick={() => setCurrentPage(p => Math.max(1, p - 1))}>Prev</button>
+                        <button className="page-link border-0 bg-light text-dark px-3" onClick={() => setCurrentPage(p => Math.max(1, p - 1))}>Prev</button>
                       </li>
-                        {(() => {
-                          const maxVisible = 4;
-                          let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-                          let end = start + maxVisible - 1;
-
-                          if (end > totalPages) {
-                            end = totalPages;
-                            start = Math.max(1, end - maxVisible + 1);
-                          }
-                          const pages = [];
-                          for (let i = start; i <= end; i++) {
-                            pages.push(i);
-                          }
-                          return pages.map(pageNumber => (
-                            <li key={pageNumber} className={`page-item ${currentPage === pageNumber ? 'active' : ''}`}>
-                              <button 
-                                className={`page-link border-0 ${currentPage === pageNumber ? 'bg-primary text-white' : 'bg-light text-dark'}`} 
-                                onClick={() => setCurrentPage(pageNumber)}
-                              >
-                                {pageNumber}
-                              </button>
-                            </li>
-                          ));
-                        })()}
-
                       <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
-                        <button className="page-link border-0 bg-light text-dark" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}>Next</button>
+                        <button className="page-link border-0 bg-light text-dark px-3" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}>Next</button>
                       </li>
                     </ul>
                   </nav>
@@ -257,6 +211,7 @@ export default function StudentList() {
             </div>
           </div>
         </main>
+
         <EditModal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} student={editingStudent} />
         <ViewModal isOpen={showModal} onClose={() => setShowModal(false)} docUrl={selectedDoc} />
       </div>

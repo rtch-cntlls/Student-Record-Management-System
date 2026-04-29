@@ -50,7 +50,7 @@ export default function Auth() {
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat' }}>
               <div className="text-center text-dark position-relative" style={{ zIndex: 2 }}>
-                <img src="/images/logo.png" alt="NCES Logo" className="mb-4" style={{ width: '180px' }} />
+                <img src="/images/newLogo.png" alt="NCES Logo" className="mb-4" style={{ width: '180px' }} />
                 <h4 className="fw-bold text-shadow">Naga Central Elementary School</h4>
                 <h6 className="opacity-100 fw-medium">Student Record Management System</h6>
               </div>

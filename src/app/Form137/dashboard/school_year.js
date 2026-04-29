@@ -54,7 +54,7 @@ export default function StudentSYChart() {
   }, []);
 
   return (
-    <div className="card border shadow-sm" style={{ background: '#ffffff' }}>
+    <div className="card border-0 shadow-sm">
       <div className="card-body p-4">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
@@ -67,7 +67,7 @@ export default function StudentSYChart() {
           </div>
         </div>
 
-        <div style={{ width: '100%', height: 320 }}>
+        <div style={{ width: '100%', height: 300 }}>
           {loading ? (
             <div className="d-flex justify-content-center align-items-center h-100">
               <div className="spinner-border text-primary opacity-25" role="status"></div>
