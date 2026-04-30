@@ -32,3 +32,12 @@ create table public.released_logs (
   constraint released_logs_pkey primary key (id),
   constraint released_logs_student_id_fkey foreign KEY (student_id) references student_records (id) on delete CASCADE
 ) TABLESPACE pg_default;
+
+CREATE TABLE archived_student_records (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  full_name TEXT,
+  sy_graduated TEXT,
+  status TEXT DEFAULT 'Archived',
+  archived_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  original_id UUID 
+);

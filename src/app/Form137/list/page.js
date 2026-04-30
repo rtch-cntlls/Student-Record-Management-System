@@ -174,7 +174,7 @@ export default function StudentList() {
                                     <i className="bi bi-send text-success"></i>
                                   </button>
                                   <button className="btn btn-white btn-sm" title="Archive" onClick={() => handleArchive(student.id)}>
-                                    <i className="bi bi-archive text-danger"></i>
+                                    <i className="bi bi-trash text-danger"></i>
                                   </button>
                                 </>
                               ) : (

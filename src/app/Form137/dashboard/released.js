@@ -47,9 +47,6 @@ export default function RecentReleased() {
           <p className="fw-bold text-muted mb-0 text-uppercase" style={{ letterSpacing: '1px' }}>
             Recent Released
           </p>
-          <button className="btn btn-sm btn-outline-primary rounded-0 py-0" style={{ fontSize: '12px' }}>
-            View All
-          </button>
         </div>
 
         <div className="table-responsive">

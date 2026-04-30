@@ -11,7 +11,9 @@ import SY from "./school_year"
 export default function Dashboard() {
   return (
     <div className="d-flex">
-      <Sidebar />
+      <div className="flex-shrink-0">
+        <Sidebar />
+      </div>
       <div className="flex-grow-1 bg-light min-vh-100">
         <Header />
         <main className="p-4">

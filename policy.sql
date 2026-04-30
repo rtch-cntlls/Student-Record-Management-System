@@ -49,3 +49,25 @@ ON activity_logs
 FOR SELECT 
 TO authenticated 
 USING (auth.uid() = user_id);
+
+
+CREATE POLICY "Allow authenticated delete" 
+ON public.student_records 
+FOR DELETE 
+TO authenticated 
+USING (true);
+
+CREATE POLICY "Enable insert for archiving" 
+ON public.archived_student_records 
+FOR INSERT 
+WITH CHECK (true);
+
+CREATE POLICY "Enable select for archive view" 
+ON public.archived_student_records 
+FOR SELECT 
+USING (true);
+
+CREATE POLICY "Enable delete for restoration" 
+ON public.archived_student_records 
+FOR DELETE 
+USING (true);

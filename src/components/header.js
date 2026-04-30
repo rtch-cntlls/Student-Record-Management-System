@@ -51,6 +51,7 @@ export default function Header() {
         "list": "Student Permanent Records (Form 137)",
         "release": "Document Release Tracking",
         "settings": "System Configuration",
+        "archive": "Archive Documents",
         "log": "System Logs",
       }
     };
@@ -70,18 +71,17 @@ export default function Header() {
   };
 
   return (
-    <header className="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top px-4" style={{ height: "70px", zIndex: 1020 }}>
+    <header className="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top px-4" style={{ height: "45px", zIndex: 1020 }}>
       <div className="container-fluid p-0">
         <div className="d-none d-md-block">
           <div className="d-flex align-items-center">
-             <i className="bi bi-layers-half text-dark me-2 fs-5"></i>
              <h6 className="mb-0 fw-bold text-dark">{getDisplayTitle()}</h6>
           </div>
         </div>
 
         <div className="d-flex align-items-center ms-auto gap-3">
           <div className="d-none d-xl-block text-end me-3 border-end pe-3 text-secondary">
-            <div className="fw-bold" style={{ fontSize: '12px' }}>
+            <div className="fw-bold" style={{ fontSize: '11px' }}>
               {currentTime.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
             </div>
             <div style={{ fontSize: '11px' }}>
@@ -91,7 +91,7 @@ export default function Header() {
 
           <div className="d-flex align-items-center gap-3 ps-3 border-start">
             <div className="text-end d-none d-sm-block">
-              <p className="mb-0 fw-bold text-dark" style={{ fontSize: '13px', lineHeight: '1.2' }}>
+              <p className="mb-0 fw-bold text-dark" style={{ fontSize: '11px', lineHeight: '1.2' }}>
                 {userData.name}
               </p>
               <p className="mb-0 text-muted" style={{ fontSize: '11px' }}>
@@ -100,9 +100,9 @@ export default function Header() {
             </div>
             <div className={`rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm text-white ${userData.role === 'INV Administrator' ? 'bg-dark' : ''}`} 
                  style={{ 
-                    width: "40px", 
-                    height: "40px", 
-                    fontSize: '12px',
+                    width: "30px", 
+                    height: "30px", 
+                    fontSize: '10px',
                     backgroundColor: userData.role !== 'INV Administrator' ? '#6f42c1' : '' 
                  }}>
               {getInitials(userData.name)}

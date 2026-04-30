@@ -116,14 +116,16 @@ export default function Form137LineChart() {
           <span className="badge bg-light text-primary border border-primary-subtle">Full Year</span>
         </div>
         
-        <div style={{ height: '290px' }}>
-          {loading ? (
-            <div className="h-100 d-flex align-items-center justify-content-center">
-              <div className="spinner-border text-primary" role="status"></div>
-            </div>
-          ) : (
-            <Line data={chartData} options={options} />
-          )}
+        <div className="p-4">
+          <div style={{ height: '242px', width: '100%' }}>
+            {loading ? (
+              <div className="h-100 d-flex align-items-center justify-content-center">
+                <div className="spinner-border text-primary" role="status"></div>
+              </div>
+            ) : (
+              <Line data={chartData} options={options} />
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -40,11 +40,11 @@ export default function Sidebar() {
           style={{ width: "200px", transition: "all 0.3s" }}>
 
       <div className="p-4 d-flex align-items-center gap-1">
-        <img src="/images/LogoSPR.png" alt="Logo" width={40}/>
+        <img src="/images/secondary.png" alt="Logo" width={45}/>
         <div>
           <p className="mb-0 fw-bold">
-            <span className="text-dark text-uppercase">Form137</span>
-            <span className="text-custom ms-1 text-uppercase">Tracker</span>
+            <span className=" text-uppercase text-dark">Sys</span>
+            <span className="text-success text-uppercase">Track</span>
           </p>
           <small className="" style={{ fontSize: '10px' }}>ADMIN PANEL</small>
         </div>
@@ -80,6 +80,14 @@ export default function Sidebar() {
               <span>Released</span>
             </Link>
           </li>
+
+          <li className="nav-item">
+            <Link href="/Form137/archive" className={linkClass("/Form137/archive")}>
+            <i className="bi bi-archive me-3"></i>
+              <span>Archive</span>
+            </Link>
+          </li>
+
           <li className="nav-item">
             <Link href="/Form137/settings" className={linkClass("/Form137/settings")}>
             <i className="bi bi-sliders me-3"></i>

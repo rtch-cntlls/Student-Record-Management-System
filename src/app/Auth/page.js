@@ -50,9 +50,9 @@ export default function Auth() {
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat' }}>
               <div className="text-center text-dark position-relative" style={{ zIndex: 2 }}>
-                <img src="/images/newLogo.png" alt="NCES Logo" className="mb-4" style={{ width: '180px' }} />
-                <h4 className="fw-bold text-shadow">Naga Central Elementary School</h4>
-                <h6 className="opacity-100 fw-medium">Student Record Management System</h6>
+                <img src="/images/secondary.png" alt="NCES Logo" className="mb-4" style={{ width: '180px' }} />
+                <h4 className="fw-bold text-shadow">Centralized Management System</h4>
+                <h6 className="opacity-100 fw-medium">Integrated Student Academic Records & Comprehensive Asset Inventory Tracking</h6>
               </div>
             </div>
 
@@ -126,7 +126,7 @@ export default function Auth() {
               </form>
 
               <div className="text-center mt-5">
-                <p className="small text-muted mb-0">© 2026 Naga Central Elementary School</p>
+                <p className="x-small text-muted m-0">©2026 Centralized Management System</p>
                 <p className="x-small text-muted" style={{ fontSize: '11px' }}>Authorized Personnel Only</p>
               </div>
             </div>

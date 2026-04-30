@@ -64,7 +64,7 @@ import Swal from 'sweetalert2';
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
               <div>
                 <div className="d-flex align-items-center gap-2 mb-1">
-                  <h5 className="fw-bold text-dark mb-0">Release History</h5>
+                  <h5 className="fw-bold text-custom mb-0">Release History</h5>
                   <span className="badge rounded-pill bg-white text-success border shadow-sm px-3">
                     {filteredLogs.length} Total
                   </span>
@@ -85,17 +85,17 @@ import Swal from 'sweetalert2';
               </div>
             </div>
 
-            <div className="card border shadow-sm rounded-0overflow-hidden">
+            <div className="card border shadow-sm rounded-0">
               <div className="table-responsive">
                 <table className="table align-middle mb-0">
-                  <thead className="bg-white sticky-top shadow-sm" style={{ zIndex: 10 }}>
+                  <thead className="bg-white shadow-sm">
                     <tr>
                       <th className="ps-4 py-3 text-secondary small text-uppercase fw-bold" style={{ width: '45%' }}>Student Name</th>
                       <th className="py-3 text-secondary small text-uppercase fw-bold text-center">Type</th>
                       <th className="text-end pe-4 py-3 text-secondary small text-uppercase fw-bold">Date & Time of Release</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white">
+                  <tbody className="border-top-0">
                     {loading ? (
                       <tr>
                         <td colSpan="3" className="py-5">
@@ -110,8 +110,7 @@ import Swal from 'sweetalert2';
                         <td colSpan="3" className="text-center py-5">
                           <div className="py-5">
                             <i className="bi bi-clock-history display-1 text-light-emphasis"></i>
-                            <h5 className="mt-3 text-dark fw-semibold">No records found</h5>
-                            <p className="text-muted small">Try adjusting your search or check back later.</p>
+                            <p className="mt-3 text-dark">No records found</p>
                           </div>
                         </td>
                       </tr>

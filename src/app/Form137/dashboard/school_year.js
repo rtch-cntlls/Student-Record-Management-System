@@ -17,10 +17,12 @@ export default function StudentSYChart() {
   const supabase = createClient();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const colors = ['#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe'];
+  
+  const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
+    setHasMounted(true);
+
     const fetchSYData = async () => {
       try {
         setLoading(true);
@@ -53,13 +55,23 @@ export default function StudentSYChart() {
     fetchSYData();
   }, []);
 
+  if (!hasMounted) {
+    return (
+      <div className="card border-0 shadow-sm">
+        <div className="card-body p-4">
+          <div style={{ width: '100%', height: '400px' }} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="card border-0 shadow-sm">
       <div className="card-body p-4">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
-            <p className="fw-bold mb-0 text-muted text-uppercase" style={{ color: '#1e293b',  letterSpacing: '1px' }}>
-                Students per school year
+            <p className="fw-bold mb-0 text-muted text-uppercase" style={{ color: '#1e293b', letterSpacing: '1px' }}>
+              Students per school year
             </p>
           </div>
           <div className="badge bg-light text-primary rounded-pill px-3 py-2 border">
@@ -67,14 +79,14 @@ export default function StudentSYChart() {
           </div>
         </div>
 
-        <div style={{ width: '100%', height: 300 }}>
+        <div style={{ width: '100%', height: '300px', minHeight: '300px' }}>
           {loading ? (
             <div className="d-flex justify-content-center align-items-center h-100">
               <div className="spinner-border text-primary opacity-25" role="status"></div>
             </div>
           ) : chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#0a2455" stopOpacity={1} />
@@ -115,16 +127,15 @@ export default function StudentSYChart() {
                     <Cell 
                       key={`cell-${index}`} 
                       fillOpacity={0.9}
-                      className="transition-opacity duration-300 hover-opacity-100"
                     />
                   ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="d-flex flex-column justify-content-center align-items-center h-100 text-muted" style={{ minHeight: '300px' }}>
+            <div className="d-flex flex-column justify-content-center align-items-center h-100 text-muted">
               <img src="/images/empty.svg" alt="No records found" 
-                className="w-64 h-64 mb-4" width={100} />
+                className="mb-4" width={100} style={{ opacity: 0.5 }} />
               <p className="fw-bold">No records found.</p>
             </div>
           )}

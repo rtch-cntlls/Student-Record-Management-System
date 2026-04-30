@@ -238,20 +238,59 @@ export function useStudentList() {
 
   const handleArchive = async (id) => {
     const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "You are about to archive this student record.",
-      icon: "warning",
+      icon: 'warning',
+      title: 'Are you sure?',
+      text: 'You are about to archive this student record.',
+      background: '#ffffff',
+      iconColor: '#f59e0b',
       showCancelButton: true,
-      confirmButtonText: "Yes, archive it!",
+      confirmButtonText: 'Yes, archive it!',
+      cancelButtonText: 'Cancel',
+      buttonsStyling: false,
+      customClass: {
+        popup: 'rounded-4 border-0 shadow-lg',
+        title: 'fw-bold fs-5',
+        htmlContainer: 'text-muted small',
+        confirmButton: 'btn btn-danger rounded-pill px-4 py-2 shadow-sm me-2',
+        cancelButton: 'btn btn-light rounded-pill px-4 py-2'
+      }
     });
 
     if (result.isConfirmed) {
       try {
         await studentService.archiveStudent(id);
         setStudents(prev => prev.filter(s => s.id !== id));
-        Swal.fire({ title: "Archived!", icon: "success", timer: 1500, showConfirmButton: false });
+        Swal.fire({
+          icon: 'success',
+          title: 'Archived!',
+          text: 'The student record has been moved to archives.',
+          background: '#ffffff',
+          iconColor: '#6366f1',
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          customClass: {
+            popup: 'rounded-4 border-0 shadow-lg',
+            title: 'fw-bold fs-5',
+            htmlContainer: 'text-muted small'
+          }
+        });
       } catch (error) {
-        Swal.fire({ title: "Error!", text: error.message, icon: "error" });
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops! Something went wrong',
+          text: error.message || 'An unexpected error occurred.',
+          background: '#ffffff',
+          iconColor: '#ef4444',
+          confirmButtonText: 'Close',
+          buttonsStyling: false,
+          customClass: {
+            popup: 'rounded-4 border-0 shadow-lg',
+            title: 'fw-bold fs-5',
+            htmlContainer: 'text-muted small',
+            confirmButton: 'btn btn-dark rounded-pill px-5 py-2 shadow-sm'
+          }
+        });
       }
     }
   };
