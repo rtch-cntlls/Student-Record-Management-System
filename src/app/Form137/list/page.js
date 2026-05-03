@@ -58,7 +58,7 @@ export default function StudentList() {
               </div>
             </div>
 
-            <div className="card border-0 mb-3">
+            <div className="card border-0 mb-3 bg-light">
               <div className="card-body py-2 px-3"> 
                 <div className="row g-2 align-items-center">
                   <div className="col-lg-4 col-md-5">

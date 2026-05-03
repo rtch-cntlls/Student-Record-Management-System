@@ -1,11 +1,11 @@
 'use client'
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabaseClient"; 
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient"; 
 
 export default function Header() {
   const pathname = usePathname();
-  const supabase = createClient(); 
+  const supabase = createBrowserSupabaseClient (); 
 
   const [currentTime, setCurrentTime] = useState(new Date());
   const [userData, setUserData] = useState({ name: "Loading...", role: "" });
@@ -45,6 +45,7 @@ export default function Header() {
     const titles = {
       "INV Administrator": {
         "dashboard": "Inventory Dashboard Overview",
+        "list": "Inventory Item List",
       },
       "Administrator": {
         "dashboard": "System Administration Dashboard",

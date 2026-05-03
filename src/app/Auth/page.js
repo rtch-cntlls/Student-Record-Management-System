@@ -1,5 +1,6 @@
 'use client';
 
+
 import { login } from './action';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -13,24 +14,21 @@ export default function Auth() {
 
   const handleSubmit = async (formData) => {
     setError(null);
-    
+  
     startTransition(async () => {
       try {
         const result = await login(formData);
- 
+  
         if (result?.error) {
           setError(result.error);
-          return;
         }
-        router.push("/Form137/dashboard");
-        router.refresh();
-        
+  
       } catch (err) {
         if (err.message === 'NEXT_REDIRECT') {
-          return; 
+          return;
         }
+  
         console.error("Login attempt failed:", err);
-
         setError("An unexpected error occurred. Please try again.");
       }
     });
@@ -80,7 +78,7 @@ export default function Auth() {
                       type="email" 
                       name="email" 
                       className="form-control border-start-0 ps-0" 
-                      placeholder="name@nces.edu" 
+                      placeholder="name@example.com" 
                       required 
                     />
                   </div>

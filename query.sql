@@ -41,3 +41,5 @@ CREATE TABLE archived_student_records (
   archived_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   original_id UUID 
 );
+
+-- "dev": "next dev",

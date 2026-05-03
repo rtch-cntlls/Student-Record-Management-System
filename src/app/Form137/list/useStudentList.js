@@ -4,11 +4,11 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { studentService } from '../../services/studentService';
-import { createClient } from '@/utils/supabaseClient';
+import { createBrowserSupabaseClient } from '@/utils/supabaseClient';
 
 export function useStudentList() {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
 
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);

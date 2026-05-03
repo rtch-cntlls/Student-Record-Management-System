@@ -1,12 +1,12 @@
 'use client'
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter(); 
-  const supabase = createClient(); 
+  const supabase = createBrowserSupabaseClient (); 
 
   const handleLogout = async (e) => {
     e.preventDefault();

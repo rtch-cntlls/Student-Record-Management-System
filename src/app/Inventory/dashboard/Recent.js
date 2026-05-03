@@ -1,18 +1,17 @@
 'use client'
 import { useState, useEffect } from 'react';
-import { createClient } from "@/utils/supabaseClient"; 
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient"; 
 import Link from 'next/link';
 
 export default function Recent() {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
-    const supabase = createClient();
+    const supabase = createBrowserSupabaseClient ();
 
     useEffect(() => {
         async function fetchRecent() {
             setLoading(true);
             try {
-                // Fetch the 5 most recently created items
                 const { data, error } = await supabase
                     .from('inventory')
                     .select('*')
@@ -34,10 +33,10 @@ export default function Recent() {
         <div className="card shadow-sm border-0 rounded-4 overflow-hidden">
             <div className="p-4 bg-white border-bottom d-flex justify-content-between align-items-center">
                 <div>
-                    <h5 className="m-0 fw-bold text-dark">Recently Added</h5>
+                    <h6 className="m-0 text-muted fw-bold text-uppercase text-dark">Recently Added</h6>
                     <p className="text-muted small m-0">Latest inventory entries</p>
                 </div>
-                <Link href="/Inventory/list/Create" className="btn btn-primary btn-sm px-3 rounded-2 shadow-sm">
+                <Link href="/Inventory/list/Create" className="btn bg-purple btn-sm" style={{fontSize: '12px'}}>
                     <i className="bi bi-plus-lg me-1"></i> Add Item
                 </Link>
             </div>
@@ -69,7 +68,7 @@ export default function Recent() {
                                             <p className="m-0 fw-bold text-dark" style={{ fontSize: '0.85rem' }}>
                                                 {item.name}
                                             </p>
-                                            <span className="badge bg-info-subtle text-info fw-medium mt-1" style={{ fontSize: '0.7rem' }}>
+                                            <span className="badge bg-primary-subtle text-primary text-uppercase fw-bold mt-1" style={{ fontSize: '0.7rem' }}>
                                                 {item.category}
                                             </span>
                                             <p className="m-0 text-muted mt-1" style={{ fontSize: '0.75rem' }}>
@@ -79,8 +78,7 @@ export default function Recent() {
                                         <div className="ps-2">
                                             <Link 
                                                 href={`/Inventory/list?view=${item.id}`} 
-                                                className="btn btn-light btn-sm text-primary rounded-2 border"
-                                            >
+                                                className="btn btn-light btn-sm text-dark rounded-2 border" >
                                                 <i className="bi bi-chevron-right"></i>
                                             </Link>
                                         </div>
@@ -93,18 +91,10 @@ export default function Recent() {
             </div>
 
             <div className="p-3 bg-white border-top text-center">
-                <Link href="/Inventory/list" className="text-decoration-none small fw-bold text-primary">
+                <Link href="/Inventory/list" className="text-decoration-none small fw-bold text-custom">
                     View Full Inventory <i className="bi bi-arrow-right ms-1"></i>
                 </Link>
             </div>
-
-            <style jsx>{`
-                .transition-all { transition: all 0.2s; }
-                .hover-lift:hover {
-                    transform: translateY(-2px);
-                    background-color: #fff !important;
-                }
-            `}</style>
         </div>
     );
 }

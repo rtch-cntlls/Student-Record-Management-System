@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-export async function createClient() {
+export async function createServerSupabaseClient() {
   const cookieStore = await cookies()
 
   return createServerClient(
@@ -9,16 +9,21 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
       cookies: {
-        getAll() {
-          return cookieStore.getAll()
+        get(name) {
+          return cookieStore.get(name)?.value
         },
-        setAll(cookiesToSet) {
+        set(name, value, options) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            )
-          } catch {
-            console.error("Failed to set cookies on the server.")
+            cookieStore.set(name, value, options)
+          } catch (e) {
+            console.error('Set cookie failed:', e)
+          }
+        },
+        remove(name, options) {
+          try {
+            cookieStore.set(name, '', options)
+          } catch (e) {
+            console.error('Remove cookie failed:', e)
           }
         },
       },

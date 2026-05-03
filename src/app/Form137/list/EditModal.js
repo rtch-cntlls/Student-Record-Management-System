@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { createClient } from '@/utils/supabaseClient';
+import { createBrowserSupabaseClient } from '@/utils/supabaseClient';
 import Swal from 'sweetalert2';
 
 export default function EditModal({ isOpen, onClose, student, onSave }) {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
 
   const [formData, setFormData] = useState({
     full_name: '',

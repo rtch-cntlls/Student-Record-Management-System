@@ -1,44 +1,39 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 
-export default async function middleware(request) {
-  let response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  })
+export async function middleware(request) {
+  let response = NextResponse.next()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
       cookies: {
-        getAll() {
-          return request.cookies.getAll()
+        get(name) {
+          return request.cookies.get(name)?.value
         },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
-          response = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          )
+        set(name, value, options) {
+          response.cookies.set(name, value, options)
+        },
+        remove(name, options) {
+          response.cookies.set(name, '', options)
         },
       },
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
-  const url = new URL(request.url)
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user
 
-  console.log("Middleware checking path:", url.pathname, "User found:", !!user)
+  const { pathname } = request.nextUrl
 
-  if (!user && (url.pathname.startsWith('/Form137') || url.pathname.startsWith('/Inventory'))) {
+  // 🚫 Not logged in → block protected routes
+  if (!user && (pathname.startsWith('/Form137') || pathname.startsWith('/Inventory'))) {
     return NextResponse.redirect(new URL('/Auth', request.url))
   }
 
-  if (user && url.pathname === '/Auth') {
+  // 🔁 Logged in → prevent going back to login
+  if (user && pathname === '/Auth') {
     return NextResponse.redirect(new URL('/Form137/dashboard', request.url))
   }
 
@@ -47,6 +42,8 @@ export default async function middleware(request) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/Form137/:path*',
+    '/Inventory/:path*',
+    '/Auth',
   ],
 }

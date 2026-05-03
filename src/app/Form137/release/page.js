@@ -3,11 +3,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import Sidebar from "../../../components/formSidebar";
 import Header from "../../../components/header";
-import { createClient } from '@/utils/supabaseClient'; 
+import { createBrowserSupabaseClient } from '@/utils/supabaseClient'; 
 import Swal from 'sweetalert2';
 
   export default function ReleasedRecords() {
-    const supabase = createClient();
+    const supabase = createBrowserSupabaseClient ();
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");

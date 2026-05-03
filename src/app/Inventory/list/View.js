@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient";
 
 export default function ViewModal({ itemId, onClose }) {
   const [item, setItem] = useState(null);
@@ -11,7 +11,7 @@ export default function ViewModal({ itemId, onClose }) {
     const fetchItemDetails = async () => {
       setLoading(true);
       try {
-        const supabase = createClient(); 
+        const supabase = createBrowserSupabaseClient(); 
 
         const { data, error } = await supabase
           .from('inventory')
@@ -45,11 +45,11 @@ export default function ViewModal({ itemId, onClose }) {
   return (
     <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1050 }} tabIndex="-1">
       <div className="modal-dialog modal-lg modal-dialog-centered">
-        <div className="modal-content border-0 shadow-lg rounded-4">
+        <div className="modal-content border-0 shadow-lg rounded">
           <div className="modal-header border-0 bg-light rounded-top-4">
-            <h5 className="modal-title fw-bold text-dark">
+            <h6 className="modal-title fw-bold text-dark">
               <i className="bi bi-info-circle me-2"></i>Item Specifications
-            </h5>
+            </h6>
             <button type="button" className="btn-close" onClick={onClose}></button>
           </div>
           
@@ -69,7 +69,9 @@ export default function ViewModal({ itemId, onClose }) {
                     className="img-fluid rounded-3 shadow-sm border mb-3"
                     style={{ maxHeight: '250px', width: '100%', objectFit: 'cover' }}
                   />
-                  <div className={`badge w-100 py-2 fs-6 ${item.status === 'Available' ? 'bg-success' : 'bg-warning'}`}>
+                  <div 
+                    style={{ fontSize: '12px' }}
+                    className={`badge w-100 py-2 ${item.status === 'Available' ? 'bg-success' : 'bg-purple'}`}>
                     Status: {item.status || "Unknown"}
                   </div>
                 </div>
@@ -77,13 +79,13 @@ export default function ViewModal({ itemId, onClose }) {
                 <div className="col-md-8">
                   <div className="row g-3">
                     <div className="col-12">
-                      <h3 className="fw-bold mb-0 text-primary">{item.name}</h3>
+                      <h3 className="fw-bold mb-0 text-custom">{item.name}</h3>
                       <span className="text-muted small">System ID: {item.id}</span>
                     </div>
 
                     <div className="col-md-6">
                       <label className="text-uppercase text-muted fw-bold small">Category</label>
-                      <p className="mb-0 text-dark fw-medium">{item.category || "Uncategorized"}</p>
+                      <p className="mb-0 text-dark fw-medium text-uppercase">{item.category || "Uncategorized"}</p>
                     </div>
 
                     <div className="col-md-6">
@@ -143,7 +145,9 @@ export default function ViewModal({ itemId, onClose }) {
           </div>
           
           <div className="modal-footer border-0 bg-light rounded-bottom-4">
-            <button type="button" className="btn btn-secondary px-4 py-2" onClick={onClose}>
+            <button type="button" 
+              style={{ fontSize: '12px'}}
+              className="btn bg-purple btn-sm px-4 py-2" onClick={onClose}>
               Close
             </button>
           </div>

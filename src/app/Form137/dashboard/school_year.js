@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient  } from "@/utils/supabaseClient";
 import {
   BarChart,
   Bar,
@@ -14,7 +14,7 @@ import {
 } from "recharts";
 
 export default function StudentSYChart() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
   const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);
   

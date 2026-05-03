@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient";
 
 export default function Cards() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
 
   const [stats, setStats] = useState({
     totalItems: 0,
@@ -55,12 +55,12 @@ export default function Cards() {
     <div className="row g-3">
       {statCards.map((stat, index) => (
         <div className="col-md-4" key={index}>
-          <div className="card shadow-sm p-3 border-0 rounded-4">
+          <div className="card shadow-sm p-3 border-0 rounded">
             <div className="card-body">
               <p className="card-title m-0 text-muted small fw-bold text-uppercase">
-                <i className={`${stat.icon} me-2 text-primary`}></i>{stat.label}
+                <i className={`${stat.icon} me-2 text-success`}></i>{stat.label}
               </p>
-              <p className="card-text fs-3 m-0 fw-bold">{stat.value}</p>
+              <h5 className="card-text m-0 fw-bold">{stat.value}</h5>
             </div>
           </div>
         </div>

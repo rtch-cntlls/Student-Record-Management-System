@@ -1,11 +1,11 @@
 'use server'
 
-import { createClient } from '@/utils/supabaseServer' 
+import { createServerSupabaseClient } from '@/utils/supabaseServer'
 import { redirect } from 'next/navigation'
 
 export async function login(formData) {
-  const supabase = await createClient() 
-  
+  const supabase = await createServerSupabaseClient()
+
   const email = formData.get('email')
   const password = formData.get('password')
 
@@ -14,19 +14,27 @@ export async function login(formData) {
     password,
   })
 
-  if (error) {
+  if (error || !data?.user) {
     return { error: "Invalid login credentials" }
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('role')
     .eq('id', data.user.id)
     .single()
 
-  if (profile?.role === 'INV Administrator') {
-    redirect('/Inventory/dashboard')
-  } else {
-    redirect('/Form137/dashboard') 
+  if (profileError || !profile) {
+    return { error: "Could not fetch user profile" }
   }
+
+  if (profile.role === 'INV Administrator') {
+    redirect('/Inventory/dashboard')
+  }
+
+  if (profile.role === 'Administrator') {
+    redirect('/Form137/dashboard')
+  }
+
+  return { error: "Access denied: User role not authorized." }
 }

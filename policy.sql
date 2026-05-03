@@ -71,3 +71,25 @@ CREATE POLICY "Enable delete for restoration"
 ON public.archived_student_records 
 FOR DELETE 
 USING (true);
+
+CREATE POLICY "Allow authenticated inserts" ON "public"."inventory"
+FOR INSERT
+TO authenticated
+WITH CHECK (true);
+
+CREATE POLICY "Allow authenticated read" ON "public"."inventory"
+FOR SELECT
+TO authenticated
+USING (true);
+
+-- Allow authenticated users to upload files to a specific bucket
+CREATE POLICY "Allow authenticated uploads" ON "storage"."objects"
+FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'inventory-images');
+
+-- Allow authenticated users to read the images
+CREATE POLICY "Allow public read access" ON "storage"."objects"
+FOR SELECT
+TO authenticated
+USING (bucket_id = 'inventory-images');

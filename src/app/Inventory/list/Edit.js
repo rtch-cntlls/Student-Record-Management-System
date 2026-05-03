@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
-import { createClient } from "@/utils/supabaseClient"; 
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient"; 
 
 export default function EditModal({ itemId, onClose, onRefresh }) {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -27,7 +27,6 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
     async function fetchItem() {
       setLoading(true);
       try {
-
         const { data, error } = await supabase
           .from('inventory')
           .select('*')
@@ -36,7 +35,6 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
 
         if (error) throw error;
         if (data) setFormData(data);
-        
       } catch (err) {
         console.error("Fetch Error:", err.message);
         Swal.fire("Error", "Could not load item details", "error");
@@ -45,9 +43,9 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
         setLoading(false);
       }
     }
-    
     if (itemId) fetchItem();
   }, [itemId, onClose]); 
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -56,51 +54,124 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-
     try {
       const { error } = await supabase
         .from('inventory')
         .update({
-          name: formData.name,
-          category: formData.category,
-          description: formData.description,
-          quantity: parseInt(formData.quantity),
-          price: parseFloat(formData.price),
-          unit: formData.unit,
-          status: formData.status,
-          room_location: formData.room_location,
-          assigned_to: formData.assigned_to,
-          purchase_date: formData.purchase_date,
+          ...formData,
+          quantity: parseInt(formData.quantity) || 0,
+          price: parseFloat(formData.price) || 0,
           updated_at: new Date().toISOString() 
         })
         .eq('id', itemId);
 
       if (error) throw error;
-
-      Swal.fire({
-        title: "Updated!",
-        text: "Changes saved successfully",
-        icon: "success",
-        timer: 1500,
-        showConfirmButton: false
-      });
-      
+       Swal.fire({
+        icon: 'success',
+        title: 'Item Updated',
+        text: `Changes saved successfully`,
+        background: '#ffffff',
+        iconColor: '#6366f1',
+        timer: 2000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+          customClass: {
+            popup: 'rounded-4 border-0 shadow-lg',
+            title: 'fw-bold fs-5',
+            htmlContainer: 'text-muted small'
+          }
+        });
       onRefresh(); 
       onClose();
     } catch (err) {
-      console.error("Update Error:", err.message);
-      Swal.fire("Error", err.message || "Failed to update item", "error");
+       Swal.fire({
+          icon: 'error',
+          title: 'Delete Failed',
+          text: `Could not delete item: ${error.message}`,
+          background: '#ffffff',
+          iconColor: '#dc3545',
+          timer: 4000,
+          timerProgressBar: true,
+          showConfirmButton: true,
+          confirmButtonColor: '#dc3545',
+          customClass: {
+          popup: 'rounded-4 border-0 shadow-lg',
+          title: 'fw-bold fs-5',
+          htmlContainer: 'text-muted small'
+        }
+      });
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="modal d-block" tabIndex="-1" style={{ 
-      backgroundColor: 'rgba(15, 23, 42, 0.65)',
-      backdropFilter: 'blur(8px)',
-      zIndex: 1050
-    }}>
+    <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1050 }} tabIndex="-1">
+      <div className="modal-dialog modal-lg modal-dialog-centered">
+        <div className="modal-content border-0 shadow-lg rounded">
+          <div className="modal-header border-0 bg-light rounded-top-4">
+            <h6 className="modal-title fw-bold text-dark">
+              <i className="bi bi-pencil-square me-2"></i>Edit Item Details
+            </h6>
+            <button type="button" className="btn-close" onClick={onClose}></button>
+          </div>
+
+          {loading ? (
+            <div className="modal-body text-center py-5">
+              <div className="spinner-border text-primary" role="status"></div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body p-4">
+                <div className="row g-3">
+                  <div className="col-12">
+                    <label className="text-uppercase text-muted fw-bold small">Item Name</label>
+                    <input name="name" className="form-control form-control-sm" value={formData.name} onChange={handleChange} required />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="text-uppercase text-muted fw-bold small">Category</label>
+                    <input name="category" className="form-control form-control-sm" value={formData.category} onChange={handleChange} />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="text-uppercase text-muted fw-bold small">Quantity</label>
+                    <input type="number" name="quantity" className="form-control form-control-sm" value={formData.quantity} onChange={handleChange} />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="text-uppercase text-muted fw-bold small">Price</label>
+                    <input type="number" name="price" className="form-control form-control-sm" value={formData.price} onChange={handleChange} />
+                  </div>
+                  <div className="col-12">
+                    <label className="text-uppercase text-muted fw-bold small">Description</label>
+                    <textarea name="description" className="form-control form-control-sm" rows="3" value={formData.description} onChange={handleChange} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="text-uppercase text-muted fw-bold small">Status</label>
+                    <select name="status" className="form-select form-select-sm" value={formData.status} onChange={handleChange}>
+                      <option value="Available">Available</option>
+                      <option value="In Use">In Use</option>
+                      <option value="Maintenance">Maintenance</option>
+                    </select>
+                  </div>
+                  <div className="col-md-4">
+                    <label className="text-uppercase text-muted fw-bold small">Location</label>
+                    <input name="room_location" className="form-control form-control-sm" value={formData.room_location} onChange={handleChange} />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="text-uppercase text-muted fw-bold small">Assigned To</label>
+                    <input name="assigned_to" className="form-control form-control-sm" value={formData.assigned_to} onChange={handleChange} />
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer border-0 bg-light rounded-bottom-4">
+                <button type="button" className="btn btn-secondary btn-sm px-4" onClick={onClose}>Cancel</button>
+                <button type="submit" className="btn bg-purple btn-sm px-4" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

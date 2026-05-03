@@ -1,6 +1,6 @@
-import { createClient } from '@/utils/supabaseClient';
+import { createBrowserSupabaseClient } from '@/utils/supabaseClient';
 
-const supabase = createClient();
+const supabase = createBrowserSupabaseClient();
 
 export const studentService = {
 

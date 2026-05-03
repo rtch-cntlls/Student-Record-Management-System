@@ -1,12 +1,12 @@
 'use client'
 import { useEffect, useState } from "react";
-import { createClient } from "../../../utils/supabaseClient"; 
+import { createBrowserSupabaseClient } from "../../../utils/supabaseClient"; 
 import Sidebar from "../../../components/formSidebar";
 import Header from "../../../components/header";
 import Swal from "sweetalert2";
 
 export default function Settings() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
   const [loading, setLoading] = useState(true);
   const [backingUp, setBackingUp] = useState(false);
   const [usage, setUsage] = useState({ db: 0, storage: 0, total: 0 });

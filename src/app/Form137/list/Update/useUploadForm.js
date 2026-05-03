@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { createClient } from '@/utils/supabaseClient';
+import { createBrowserSupabaseClient } from '@/utils/supabaseClient';
 import Swal from 'sweetalert2';
 
 export function useUploadForm() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
   const router = useRouter();
   const searchParams = useSearchParams();
   const studentId = searchParams.get('id');

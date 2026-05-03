@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient  } from "@/utils/supabaseClient";
 
 export default function Form137Cards() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
 
   const [stats, setStats] = useState({
     total: { count: 0, growth: 0 },

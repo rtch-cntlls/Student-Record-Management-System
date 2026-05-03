@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Sidebar from "../../../../components/formSidebar";
 import Header from "../../../../components/header";
-import { createClient } from '@/utils/supabaseClient';
+import { createBrowserSupabaseClient } from '@/utils/supabaseClient';
 import Swal from 'sweetalert2';
 
 export default function CreateStudent() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState(null);

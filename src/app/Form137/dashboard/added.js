@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient  } from "@/utils/supabaseClient";
 
 export default function RecentAdded() {
-  const supabase = createClient();
+  const supabase = createBrowserSupabaseClient ();
   const [recentData, setRecentData] = useState([]);
   const [loading, setLoading] = useState(true);
 
