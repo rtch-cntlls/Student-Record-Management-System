@@ -265,7 +265,7 @@ export default function Inventory() {
                       <tr key={item.id}>
                         <td className="ps-4"><img src={item.image || "/placeholder.png"} alt={item.name} width={50} height={50} className="rounded object-fit-cover shadow-sm border" /></td>
                         <td><div className="fw-bold text-dark">{item.name}</div><div className="text-muted small">ID: {item.id}</div></td>
-                        <td><span className="badge bg-primary-subtle text-primary px-2 py-1 rounded-pill text-uppercase">{item.category}</span></td>
+                        <td><span className="badge bg-primary-subtle text-dark px-2 py-1 rounded-pill text-uppercase">{item.category}</span></td>
                         <td className="text-center"><span className={`fw-bold ${item.quantity < 5 ? 'text-danger' : 'text-dark'}`}>{item.quantity}</span></td>
                         <td className="fw-medium">₱{Number(item.price).toLocaleString()}</td>
                         <td className="fw-medium">{formatDate(item.created_at)}</td>
