@@ -27,15 +27,14 @@ export async function middleware(request) {
 
   const { pathname } = request.nextUrl
 
-  // 🚫 Not logged in → block protected routes
   if (!user && (pathname.startsWith('/Form137') || pathname.startsWith('/Inventory'))) {
     return NextResponse.redirect(new URL('/Auth', request.url))
   }
 
-  // 🔁 Logged in → prevent going back to login
-  if (user && pathname === '/Auth') {
-    return NextResponse.redirect(new URL('/Form137/dashboard', request.url))
-  }
+
+  // if (user && pathname === '/Auth') {
+  //   return NextResponse.redirect(new URL('/Form137/dashboard', request.url))
+  // }
 
   return response
 }

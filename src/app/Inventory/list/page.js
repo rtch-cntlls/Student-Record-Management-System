@@ -18,13 +18,27 @@ export default function Inventory() {
   const [viewId, setViewId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
 
+  const [selectedItems, setSelectedItems] = useState([]);
+
   const [selectedCategory, setSelectedCategory] = useState("All");
   
   const [showExportDropdown, setShowExportDropdown] = useState(false);
   const dropdownRef = useRef(null);
 
+  const totalItems = items.length;
+  const countAvailable = items.filter(item => item.status === "Available").length;
+  const countInUse = items.filter(item => item.status === "In Use").length;
+  const countMaintenance = items.filter(item => item.status === "Maintenance").length;
+
   const supabase = createBrowserSupabaseClient ();
   const categories = ["All", ...new Set(items.map(item => item.category).filter(Boolean))];
+
+  const getPercentage = (count) => 
+    totalItems > 0 ? ((count / totalItems) * 100).toFixed(1) : 0;
+
+  const percentAvailable = getPercentage(countAvailable);
+  const percentInUse = getPercentage(countInUse);
+  const percentMaintenance = getPercentage(countMaintenance);
 
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
@@ -34,6 +48,20 @@ export default function Inventory() {
       month: "short",
       day: "numeric",
     });
+  };
+
+  const toggleSelectItem = (id) => {
+    setSelectedItems(prev =>
+      prev.includes(id) ? prev.filter(itemId => itemId !== id) : [...prev, id]
+    );
+  };
+  
+  const toggleSelectAll = () => {
+    if (selectedItems.length === filteredItems.length) {
+      setSelectedItems([]);
+    } else {
+      setSelectedItems(filteredItems.map(item => item.id));
+    }
   };
 
   useEffect(() => {
@@ -176,6 +204,67 @@ export default function Inventory() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    const result = await Swal.fire({
+      title: "Confirm Bulk Deletion",
+      html: `You are about to delete <strong>${selectedItems.length}</strong> items. <br/><span class="text-danger small">This action is permanent and cannot be reversed!</span>`,
+      icon: "warning",
+      iconColor: "#dc3545",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete items",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc3545",
+      cancelButtonColor: "#6c757d",
+      background: "#ffffff",
+      customClass: {
+        popup: 'rounded-4 border-0 shadow-lg',
+        title: 'fw-bold fs-5',
+        htmlContainer: 'text-muted small',
+        confirmButton: 'btn btn-danger px-4 mx-2',
+        cancelButton: 'btn bg-purple px-4 mx-2'
+      }
+   });
+  
+    if (result.isConfirmed) {
+      try {
+        const { error } = await supabase
+          .from('inventory')
+          .delete()
+          .in('id', selectedItems);
+  
+        if (error) throw error;
+  
+        setItems(prev => prev.filter(item => !selectedItems.includes(item.id)));
+        setSelectedItems([]);
+        Swal.fire({
+          icon: 'success',
+          title: 'Items Deleted',
+          text: `Successfully removed ${selectedItems.length} items from inventory.`,
+          background: '#ffffff',
+          iconColor: '#6366f1',
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          customClass: {
+            popup: 'rounded-4 border-0 shadow-lg',
+            title: 'fw-bold fs-5',
+            htmlContainer: 'text-muted small'
+          }
+        });
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Action Failed',
+          text: error.message,
+          confirmButtonColor: '#dc3545',
+          customClass: {
+            popup: 'rounded-4 border-0 shadow-lg'
+          }
+        });
+      }
+    }
+  };
+
   return (
     <div className="d-flex min-vh-100">
       <Sidebar />
@@ -210,27 +299,98 @@ export default function Inventory() {
             </div>
           </div>
 
-          <div className="mb-4 d-flex gap-2">
-            <div className="position-relative" style={{ maxWidth: "350px", width: "100%" }}>
-              <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-              <input 
-                type="text" 
-                className="form-control ps-5 shadow-sm" 
-                placeholder="Filter by student name..."
-                style={{ borderRadius: '10px', fontSize: '0.9rem' }}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)} />
-             </div>
-      
-            <select 
-              className="form-select shadow-sm rounded-3 text-uppercase" 
-              style={{ maxWidth: '180px', fontSize: '13px' }}
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)} >
-              {categories.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
+          <div className="row g-3 mb-4">
+            {[
+              {
+                label: "Available",
+                count: countAvailable,
+                percent: `${percentAvailable}%`,
+                icon: "bi-check2-circle",
+                color: "success",
+                bg: "bg-success-subtle",
+              },
+              {
+                label: "In Use",
+                count: countInUse,
+                percent: `${percentInUse}%`,
+                icon: "bi-arrow-repeat",
+                color: "primary",
+                bg: "bg-primary-subtle",
+              },
+              {
+                label: "Maintenance",
+                count: countMaintenance,
+                percent: `${percentMaintenance}%`,
+                icon: "bi-wrench-adjustable",
+                color: "danger",
+                bg: "bg-danger-subtle",
+              },
+            ].map((card, idx) => (
+              <div className="col-12 col-sm-6 col-xl-3" key={idx}>
+                <div className="card border-0 shadow-sm rounded-4 h-100 position-relative overflow-hidden">
+                  {/* Subtle top accent line for a "Pro" touch */}
+                  <div className={`position-absolute top-0 start-0 end-0 bg-${card.color}`} style={{ height: '3px', opacity: '0.6' }}></div>
+                  
+                  <div className="card-body p-4">
+                    <div className="d-flex align-items-start justify-content-between">
+                      <div>
+                        <p className="text-uppercase fw-semibold text-muted mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.05rem' }}>
+                          {card.label}
+                        </p>
+                        <h3 className="fw-bold mb-0 text-dark">
+                          {card.count}
+                        </h3>
+                        <div className="mt-2">
+                          <span className={`badge ${card.bg} text-${card.color} border border-${card.color} border-opacity-10 fw-medium rounded-pill`} style={{ fontSize: '0.7rem' }}>
+                            {card.percent}
+                          </span>
+                        </div>
+                      </div>
+                      <div className={`${card.bg} p-2 rounded-3`}>
+                        <i className={`bi ${card.icon} text-${card.color} fs-5`}></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mb-3 d-flex justify-content-between align-items-center gap-2">
+            <div className="d-flex gap-2 flex-grow-1">
+              <div className="position-relative" style={{ maxWidth: "300px", width: "100%" }}>
+                <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2 text-muted" style={{ fontSize: '0.8rem' }}></i>
+                <input 
+                  type="text" 
+                  className="form-control form-control-sm ps-4 shadow-sm border-0" 
+                  placeholder="Search items..."
+                  style={{ borderRadius: '8px', fontSize: '0.8rem', height: '32px' }}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)} 
+                />
+              </div>
+
+              <select 
+                className="form-select form-select-sm shadow-sm rounded-3 text-uppercase border-0" 
+                style={{ width: 'auto', minWidth: '120px', fontSize: '11px', height: '32px' }}
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)} >
+                {categories.map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div> 
+
+            <div className="text-end">
+              {selectedItems.length > 0 && (
+                <button 
+                  className="btn btn-danger btn-sm py-1 px-3 shadow-sm" 
+                  style={{ fontSize: '11px'}}
+                  onClick={handleBulkDelete} >
+                  <i className="bi bi-trash me-1"></i>Delete ({selectedItems.length})
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="card border-0 shadow-sm rounded-4">
@@ -242,11 +402,18 @@ export default function Inventory() {
                 <table className="table align-middle mb-0">
                   <thead className="bg-light">
                     <tr>
-                      <th className="ps-4 py-3 text-uppercase fs-xs text-muted fw-semibold">Image</th>
+                      <th className="ps-4">
+                        <input 
+                          type="checkbox" 
+                          className="form-check-input"
+                          checked={selectedItems.length === filteredItems.length && filteredItems.length > 0}
+                          onChange={toggleSelectAll} />
+                      </th>
+                      <th className="text-uppercase fs-xs text-muted fw-semibold"></th>
                       <th className="py-3 text-uppercase fs-xs text-muted fw-semibold">Item Details</th>
                       <th className="py-3 text-uppercase fs-xs text-muted fw-semibold">Category</th>
+                      <th className="py-3 text-uppercase fs-xs text-muted fw-semibold">Status</th>
                       <th className="py-3 text-uppercase fs-xs text-muted fw-semibold text-center">In Stock</th>
-                      <th className="py-3 text-uppercase fs-xs text-muted fw-semibold">Price</th>
                       <th className="py-3 text-uppercase fs-xs text-muted fw-semibold">Entry Date</th>
                       <th className="pe-4 py-3 text-end text-uppercase text-muted fw-semibold">Actions</th>
                     </tr>
@@ -262,12 +429,31 @@ export default function Inventory() {
                         </td>
                       </tr>
                     ) : filteredItems.map(item => (
-                      <tr key={item.id}>
-                        <td className="ps-4"><img src={item.image || "/placeholder.png"} alt={item.name} width={50} height={50} className="rounded object-fit-cover shadow-sm border" /></td>
-                        <td><div className="fw-bold text-dark">{item.name}</div><div className="text-muted small">ID: {item.id}</div></td>
-                        <td><span className="badge bg-primary-subtle text-dark px-2 py-1 rounded-pill text-uppercase">{item.category}</span></td>
-                        <td className="text-center"><span className={`fw-bold ${item.quantity < 5 ? 'text-danger' : 'text-dark'}`}>{item.quantity}</span></td>
-                        <td className="fw-medium">₱{Number(item.price).toLocaleString()}</td>
+                      <tr key={item.id} className={selectedItems.includes(item.id) ? "table-light" : ""}>
+                        <td className="ps-4">
+                          <input 
+                            type="checkbox" 
+                            className="form-check-input"
+                            checked={selectedItems.includes(item.id)}
+                            onChange={() => toggleSelectItem(item.id)}
+                          />
+                        </td>
+                        <td className="ps-4">
+                          <img src={item.image || "/placeholder.png"} alt={item.name} width={50} height={50} className="rounded object-fit-cover shadow-sm border" />
+                        </td>
+                        <td>
+                          <div className="fw-bold text-dark">{item.name}</div>
+                          <div className="text-muted small">ID: {item.id}</div>
+                        </td>
+                        <td>
+                          <span className="badge bg-primary-subtle text-dark px-2 py-1 rounded-pill text-uppercase">{item.category}</span>
+                        </td>
+                        <td className="fw-medium">
+                          <span className="badge bg-success-subtle text-success px-2 py-1 rounded-pill text-uppercase">{item.status}</span>
+                        </td>
+                        <td className="text-center">
+                          <span className={`fw-bold ${item.quantity < 5 ? 'text-danger' : 'text-dark'}`}>{item.quantity}</span>
+                        </td>
                         <td className="fw-medium">{formatDate(item.created_at)}</td>
                         <td className="pe-4 text-end">
                           <div className="btn-group btn-group-sm" role="group" aria-label="Item Actions">
