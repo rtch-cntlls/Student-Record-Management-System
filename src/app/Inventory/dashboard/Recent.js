@@ -52,7 +52,7 @@ export default function Recent() {
                         <p className="mt-2 small">No items added yet.</p>
                     </div>
                 ) : (
-                    <div className="d-flex flex-column gap-3">
+                    <div className="d-flex flex-column gap-2">
                         {items.map((item) => (
                             <div key={item.id} className="card border-0 shadow-sm rounded-3 hover-lift transition-all">
                                 <div className="card-body p-2">
@@ -60,8 +60,8 @@ export default function Recent() {
                                         <img 
                                             src={item.image || "/placeholder.png"} 
                                             alt={item.name} 
-                                            width={100} 
-                                            height={67} 
+                                            width={50} 
+                                            height={50} 
                                             className="rounded-2 me-3 object-fit-cover border"
                                         />
                                         <div className="flex-grow-1">
@@ -71,7 +71,7 @@ export default function Recent() {
                                             <span className="badge bg-primary-subtle text-dark text-uppercase mt-1" style={{ fontSize: '9px' }}>
                                                 {item.category}
                                             </span>
-                                            <p className="m-0 text-muted mt-1" style={{ fontSize: '0.75rem' }}>
+                                            <p className="m-0 text-muted" style={{ fontSize: '0.75rem' }}>
                                                 Qty: <span className="text-dark">{item.quantity}</span>
                                             </p>
                                         </div>

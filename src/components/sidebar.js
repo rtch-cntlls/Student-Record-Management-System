@@ -67,7 +67,28 @@ export default function InventorySidebar() {
           <li className="nav-item">
             <Link href="/Inventory/list" className={linkClass("/Inventory/list")}>
               <i className="bi bi-box-seam me-3"></i>
-              <span>Inventory List</span>
+              <span>Inventory</span>
+            </Link>
+          </li>
+
+          <li className="nav-item">
+            <Link href="/Inventory/issuance" className={linkClass("/Inventory/issuance")}>
+              <i className="bi bi-person-check me-3"></i>
+              <span>Issuance</span>
+            </Link>
+          </li>
+
+          <li className="nav-item">
+            <Link href="/Inventory/suppliers" className={linkClass("/Inventory/suppliers")}>
+              <i className="bi bi-truck me-3"></i>
+              <span>Suppliers</span>
+            </Link>
+          </li>
+
+          <li className="nav-item">
+            <Link href="/Inventory/disposal" className={linkClass("/Inventory/disposal")}>
+              <i className="bi bi-trash3 me-3"></i>
+              <span>Disposal Log</span>
             </Link>
           </li>
 

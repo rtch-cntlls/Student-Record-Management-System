@@ -272,7 +272,7 @@ export default function Inventory() {
         <Header />
         
         <div className="p-4 p-md-4">
-          <div className="d-flex justify-content-between align-items-center mb-2">
+          <div className="d-flex justify-content-between align-items-center">
             <div>
               <h5 className="fw-bold mb-0">Inventory Management</h5>
               <p className="text-muted small">Overview of your current stock and assets</p>
@@ -299,55 +299,43 @@ export default function Inventory() {
             </div>
           </div>
 
-          <div className="row g-3 mb-4">
+          <div className="row g-3 mb-3">
             {[
-              {
-                label: "Available",
-                count: countAvailable,
-                percent: `${percentAvailable}%`,
-                icon: "bi-check2-circle",
-                color: "success",
-                bg: "bg-success-subtle",
-              },
-              {
-                label: "In Use",
-                count: countInUse,
-                percent: `${percentInUse}%`,
-                icon: "bi-arrow-repeat",
-                color: "primary",
-                bg: "bg-primary-subtle",
-              },
-              {
-                label: "Maintenance",
-                count: countMaintenance,
-                percent: `${percentMaintenance}%`,
-                icon: "bi-wrench-adjustable",
-                color: "danger",
-                bg: "bg-danger-subtle",
-              },
+              { label: "Available", count: countAvailable, percent: `${percentAvailable}%`, icon: "bi-check2-circle" },
+              { label: "In Use", count: countInUse, percent: `${percentInUse}%`, icon: "bi-arrow-repeat" },
+              { label: "Maintenance", count: countMaintenance, percent: `${percentMaintenance}%`, icon: "bi-wrench-adjustable" },
             ].map((card, idx) => (
-              <div className="col-12 col-sm-6 col-xl-3" key={idx}>
-                <div className="card border-0 shadow-sm rounded-4 h-100 position-relative overflow-hidden">
-                  {/* Subtle top accent line for a "Pro" touch */}
-                  <div className={`position-absolute top-0 start-0 end-0 bg-${card.color}`} style={{ height: '3px', opacity: '0.6' }}></div>
-                  
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-start justify-content-between">
-                      <div>
-                        <p className="text-uppercase fw-semibold text-muted mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.05rem' }}>
-                          {card.label}
-                        </p>
-                        <h3 className="fw-bold mb-0 text-dark">
+              <div className="col-4" key={idx}>
+                <div className="card border-0 h-100 transition-all shadow-sm rounded-3">
+                  <div className="card-body p-3">
+                    <div className="d-flex align-items-center mb-2">
+                      <i className={`bi ${card.icon}`} style={{ fontSize: '0.9rem', color: '#000000' }}></i>
+                      <span 
+                        className="ms-2 text-uppercase fw-bold text-muted" 
+                        style={{ fontSize: '0.65rem', letterSpacing: '0.05rem' }} >
+                        {card.label}
+                      </span>
+                      <span 
+                        className="ms-auto fw-medium" 
+                        style={{ fontSize: '0.7rem', color: '#94a3b8' }} >
+                        {card.percent}
+                      </span>
+                    </div>
+
+                    <div className="d-flex align-items-end justify-content-between gap-2">
+                      <div className="d-flex align-items-baseline gap-1">
+                        <h4 className="fw-bold mb-0" style={{ color: '#1e293b', fontSize: '1.4rem' }}>
                           {card.count}
-                        </h3>
-                        <div className="mt-2">
-                          <span className={`badge ${card.bg} text-${card.color} border border-${card.color} border-opacity-10 fw-medium rounded-pill`} style={{ fontSize: '0.7rem' }}>
-                            {card.percent}
-                          </span>
-                        </div>
+                        </h4>
+                        <span className="text-muted" style={{ fontSize: '0.75rem' }}>units</span>
                       </div>
-                      <div className={`${card.bg} p-2 rounded-3`}>
-                        <i className={`bi ${card.icon} text-${card.color} fs-5`}></i>
+
+                      <div className="d-flex align-items-end gap-1 mb-1" style={{ height: '18px' }}>
+                        <div style={{ width: '3px', height: '30%', backgroundColor: '#000000', opacity: 0.2, borderRadius: '1px' }}></div>
+                        <div style={{ width: '3px', height: '70%', backgroundColor: '#000000', opacity: 0.8, borderRadius: '1px' }}></div>
+                        <div style={{ width: '3px', height: '50%', backgroundColor: '#000000', opacity: 0.4, borderRadius: '1px' }}></div>
+                        <div style={{ width: '3px', height: '100%', backgroundColor: '#000000', opacity: 0.9, borderRadius: '1px' }}></div>
+                        <div style={{ width: '3px', height: '60%', backgroundColor: '#000000', opacity: 0.3, borderRadius: '1px' }}></div>
                       </div>
                     </div>
                   </div>
@@ -364,14 +352,14 @@ export default function Inventory() {
                   type="text" 
                   className="form-control form-control-sm ps-4 shadow-sm border-0" 
                   placeholder="Search items..."
-                  style={{ borderRadius: '8px', fontSize: '0.8rem', height: '32px' }}
+                  style={{fontSize: '0.8rem', height: '32px' }}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)} 
                 />
               </div>
 
               <select 
-                className="form-select form-select-sm shadow-sm rounded-3 text-uppercase border-0" 
+                className="form-select form-select-sm shadow-sm text-uppercase border-0" 
                 style={{ width: 'auto', minWidth: '120px', fontSize: '11px', height: '32px' }}
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)} >
@@ -420,10 +408,10 @@ export default function Inventory() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <tr><td colSpan="7" className="text-center py-5 text-muted">Loading...</td></tr>
+                      <tr><td colSpan="8" className="text-center py-5 text-muted">Loading...</td></tr>
                     ) : filteredItems.length === 0 ? (
                       <tr>
-                        <td colSpan="7" className="text-center py-5 text-muted">
+                        <td colSpan="9" className="text-center py-5 text-muted">
                           <i className="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
                           <p>{searchQuery ? "No items match your search." : "No items found."}</p>
                         </td>
@@ -446,10 +434,10 @@ export default function Inventory() {
                           <div className="text-muted small">ID: {item.id}</div>
                         </td>
                         <td>
-                          <span className="badge bg-primary-subtle text-dark px-2 py-1 rounded-pill text-uppercase">{item.category}</span>
+                          <span className="badge bg-purple px-2 py-1 rounded-pill text-uppercase">{item.category}</span>
                         </td>
                         <td className="fw-medium">
-                          <span className="badge bg-success-subtle text-success px-2 py-1 rounded-pill text-uppercase">{item.status}</span>
+                          <span className="badge bg-purple px-2 py-1 rounded-pill text-uppercase">{item.status}</span>
                         </td>
                         <td className="text-center">
                           <span className={`fw-bold ${item.quantity < 5 ? 'text-danger' : 'text-dark'}`}>{item.quantity}</span>
@@ -465,13 +453,13 @@ export default function Inventory() {
                             </button>
                             <button 
                               onClick={() => setSelectedId(item.id)} 
-                              className="btn btn-outline-primary" 
+                              className="btn btn-outline-secondary" 
                               title="Edit" >
                               <i className="bi bi-pencil"></i>
                             </button>
                             <button 
                               onClick={() => handleDelete(item.id, item.name)} 
-                              className="btn btn-outline-danger" 
+                              className="btn btn-outline-secondary" 
                               title="Delete" >
                               <i className="bi bi-trash"></i>
                             </button>

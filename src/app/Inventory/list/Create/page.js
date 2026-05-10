@@ -6,7 +6,7 @@ import Header from "../../../../components/header";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
-import { createBrowserSupabaseClient  } from "@/utils/supabaseClient";
+import { createBrowserSupabaseClient } from "@/utils/supabaseClient";
 
 export default function Create() {
     const router = useRouter();
@@ -17,9 +17,7 @@ export default function Create() {
         quantity: 0,
         price: 0,
         unit: "",
-        status: "Available",
         room_location: "",
-        assigned_to: "",  
         supplier: "",
         purchase_date: "" 
     });
@@ -46,7 +44,7 @@ export default function Create() {
         setLoading(true);
     
         try {
-            const supabase = createBrowserSupabaseClient ();
+            const supabase = createBrowserSupabaseClient();
             let imageUrl = null;
     
             if (file) {
@@ -76,9 +74,7 @@ export default function Create() {
                     quantity: parseInt(form.quantity),
                     price: parseFloat(form.price),
                     unit: form.unit,
-                    status: form.status,
                     room_location: form.room_location,
-                    assigned_to: form.assigned_to,
                     supplier: form.supplier,
                     purchase_date: form.purchase_date || null,
                     image: imageUrl 
@@ -90,7 +86,7 @@ export default function Create() {
             await Swal.fire({
                 icon: 'success',
                 title: 'Item Added Successfully',
-                text: `A new record for ${name} has been securely added to the inventory.`,
+                text: `A new record for ${form.name} has been securely added to the inventory.`,
                 background: '#ffffff',
                 iconColor: '#6366f1',
                 timer: 2500,
@@ -132,17 +128,23 @@ export default function Create() {
             <Sidebar />
             <div className="flex-grow-1 bg-light">
                 <Header />
-                <div className="p-4 p-md-4">
+                <div className="p-4">
                     <div className="">
-                        <div className="d-flex justify-content-between align-items-end mb-4">
+                        <div className="d-flex justify-content-between align-items-center mb-3">
                             <div>
-                                <h6 className="fw-bold text-dark mb-1">Create New Item</h6 >
+                                <h6 className="fw-bold text-dark mb-1">Create New Item</h6>
                                 <p className="text-secondary m-0">Set up a new asset in your inventory tracking system.</p>
                             </div>
+                            <button className="btn btn-custom border-secondary btn-sm px-4"
+                                onClick={() => router.back()}
+                                style={{ fontSize: '12px' }} >
+                                <i className="bi bi-arrow-left me-1"></i> 
+                                <span>Back</span>
+                            </button>
                         </div>
 
                         <form onSubmit={handleSubmit}>
-                            <div className="row g-4">
+                            <div className="row g-3">
                                 <div className="col-lg-8">
                                     <div className="card border-0 shadow-sm rounded p-4 mb-2">
                                         <p className="fw-bold mb-3 text-muted text-uppercase">
@@ -160,7 +162,7 @@ export default function Create() {
                                         </div>
 
                                         <div className="row g-3">
-                                            <div className="col-md-6">
+                                            <div className="col-md-12">
                                                 <label className="form-label small fw-bold text-uppercase text-muted">Category</label>
                                                 <select 
                                                     name="category" 
@@ -168,33 +170,20 @@ export default function Create() {
                                                     onChange={handleChange}
                                                     required >
                                                     <option value="">Select a category</option>
-                                                    
                                                     <optgroup label="Technology & Equipment">
-                                                    <option value="it & computing">IT & Computing</option>
+                                                        <option value="it & computing">IT & Computing</option>
                                                     </optgroup>
-
                                                     <optgroup label="Furniture & Facility">
-                                                    <option value="furniture">Furniture</option>
-                                                    <option value="maintenance">Maintenance</option>
+                                                        <option value="furniture">Furniture</option>
+                                                        <option value="maintenance">Maintenance</option>
                                                     </optgroup>
-
                                                     <optgroup label="Educational Supplies">
-                                                    <option value="teaching materials">Teaching Materials</option>
-                                                    <option value="office & stationery">Office & Stationery</option>
-                                                    <option value="science & lab">Science & Lab</option>
-                                                    <option value="music & arts">Music & Arts</option>
-                                                    <option value="sports &p e">Sports & PE</option>
+                                                        <option value="teaching materials">Teaching Materials</option>
+                                                        <option value="office & stationery">Office & Stationery</option>
+                                                        <option value="science & lab">Science & Lab</option>
+                                                        <option value="music & arts">Music & Arts</option>
+                                                        <option value="sports &p e">Sports & PE</option>
                                                     </optgroup>
-                                                </select>
-                                            </div>
-                                            <div className="col-md-6">
-                                                <label className="form-label small fw-bold text-uppercase text-muted">Status</label>
-                                                <select name="status" className="form-select form-select-sm bg-light border-0" 
-                                                onChange={handleChange}>
-                                                    <option value="">Select a status</option>
-                                                    <option value="Available">Available</option>
-                                                    <option value="In Use">In Use</option>
-                                                    <option value="Maintenance">Maintenance</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -203,7 +192,7 @@ export default function Create() {
                                     <div className="card border-0 shadow-sm rounded p-4 mt-4">
                                         <p className="fw-bold mb-3 text-uppercase text-muted">
                                             Logistics & Pricing
-                                        </p   >
+                                        </p>
                                         <div className="row g-3">
                                             <div className="col-md-4">
                                                 <label className="form-label small fw-bold text-uppercase text-muted">Quantity</label>
@@ -226,7 +215,7 @@ export default function Create() {
 
                                 <div className="col-lg-4">
                                     <div className="card border-0 shadow-sm rounded p-4 mb-4">
-                                        <h6 className="fw-bold mb-3">Media</h6 >
+                                        <h6 className="fw-bold mb-3">Media</h6>
                                         <div 
                                             className="position-relative border-2 rounded d-flex flex-column align-items-center justify-content-center overflow-hidden" 
                                             style={{ borderStyle: 'dashed', borderColor: '#e2e8f0', minHeight: '150px', backgroundColor: '#f8fafc' }}>
@@ -253,14 +242,10 @@ export default function Create() {
                                     </div>
 
                                     <div className="card border-0 shadow-sm rounded p-4">
-                                        <h6 className="fw-bold mb-4 text-dark">Location & Tracking</h6 >
+                                        <h6 className="fw-bold mb-4 text-dark">Location & Tracking</h6>
                                         <div className="mb-3">
                                             <label className="form-label small fw-bold text-uppercase text-muted">Room / Location</label>
                                             <input name="room_location" type="text" className="form-control form-control-sm bg-light border-0" placeholder="Storage A" onChange={handleChange} />
-                                        </div>
-                                        <div className="mb-3">
-                                            <label className="form-label small fw-bold text-uppercase text-muted">Assigned To</label>
-                                            <input name="assigned_to" type="text" className="form-control form-control-sm bg-light border-0" placeholder="Employee Name" onChange={handleChange} />
                                         </div>
                                         <div className="mb-0">
                                             <label className="form-label small fw-bold text-uppercase text-muted">Purchase Date</label>

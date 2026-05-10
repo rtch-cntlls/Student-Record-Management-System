@@ -34,7 +34,6 @@ export default function Cards() {
           const prevMonth = lastMonthDate.getMonth();
           const prevMonthYear = lastMonthDate.getFullYear();
 
-          // Metrics Tracking
           let currentMonthValue = 0, prevMonthValue = 0;
           let currentMonthItems = 0, prevMonthItems = 0;
           
@@ -47,7 +46,6 @@ export default function Cards() {
             const itemTotal = qty * price;
             const itemDate = new Date(item.created_at);
 
-            // Month Logic
             const isCurrentMonth = itemDate.getMonth() === currentMonth && itemDate.getFullYear() === currentYear;
             const isPrevMonth = itemDate.getMonth() === prevMonth && itemDate.getFullYear() === prevMonthYear;
             const isBeforeCurrent = itemDate < new Date(currentYear, currentMonth, 1);
@@ -66,13 +64,11 @@ export default function Cards() {
             }
           });
 
-          // Calculate Percentage Growth
           const calcGrowth = (current, prev) => {
             if (prev === 0) return current > 0 ? 100 : 0;
             return ((current - prev) / prev) * 100;
           };
 
-          // For Categories, growth is often "New Categories added this month" vs "Total categories existing before"
           const totalCategories = new Set(data.map(i => i.category)).size;
           const categoryGrowth = calcGrowth(totalCategories, categoriesBeforeCurrent.size);
 
@@ -118,7 +114,7 @@ export default function Cards() {
     <div className="row g-3">
       {statCards.map((stat, index) => (
         <div className="col-md-4" key={index}>
-          <div className="card p-3 border-0 rounded">
+          <div className="card p-3 border-0 rounded bg-light">
             <div className="card-body">
               <p className="card-title m-0 text-muted small fw-bold text-uppercase">
                 <i className={`${stat.icon} me-2 text-dark`}></i>{stat.label}

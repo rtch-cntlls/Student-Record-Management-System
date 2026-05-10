@@ -14,9 +14,7 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
     quantity: 0,
     price: 0,
     unit: '',
-    status: 'Available',
     room_location: '',
-    assigned_to: '',
     purchase_date: ''
   });
 
@@ -55,10 +53,12 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
     e.preventDefault();
     setSaving(true);
     try {
+      const { status, assigned_to, ...updatePayload } = formData;
+
       const { error } = await supabase
         .from('inventory')
         .update({
-          ...formData,
+          ...updatePayload,
           quantity: parseInt(formData.quantity) || 0,
           price: parseFloat(formData.price) || 0,
           updated_at: new Date().toISOString() 
@@ -66,7 +66,8 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
         .eq('id', itemId);
 
       if (error) throw error;
-       Swal.fire({
+
+      Swal.fire({
         icon: 'success',
         title: 'Item Updated',
         text: `Changes saved successfully`,
@@ -75,26 +76,26 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
         timer: 2000,
         timerProgressBar: true,
         showConfirmButton: false,
-          customClass: {
-            popup: 'rounded-4 border-0 shadow-lg',
-            title: 'fw-bold fs-5',
-            htmlContainer: 'text-muted small'
-          }
-        });
+        customClass: {
+          popup: 'rounded-4 border-0 shadow-lg',
+          title: 'fw-bold fs-5',
+          htmlContainer: 'text-muted small'
+        }
+      });
       onRefresh(); 
       onClose();
     } catch (err) {
-       Swal.fire({
-          icon: 'error',
-          title: 'Delete Failed',
-          text: `Could not delete item: ${error.message}`,
-          background: '#ffffff',
-          iconColor: '#dc3545',
-          timer: 4000,
-          timerProgressBar: true,
-          showConfirmButton: true,
-          confirmButtonColor: '#dc3545',
-          customClass: {
+      Swal.fire({
+        icon: 'error',
+        title: 'Update Failed',
+        text: `Could not save changes: ${err.message}`,
+        background: '#ffffff',
+        iconColor: '#dc3545',
+        timer: 4000,
+        timerProgressBar: true,
+        showConfirmButton: true,
+        confirmButtonColor: '#dc3545',
+        customClass: {
           popup: 'rounded-4 border-0 shadow-lg',
           title: 'fw-bold fs-5',
           htmlContainer: 'text-muted small'
@@ -126,42 +127,36 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
                 <div className="row g-3">
                   <div className="col-12">
                     <label className="text-uppercase text-muted fw-bold small">Item Name</label>
-                    <input name="name" className="form-control form-control-sm" value={formData.name} onChange={handleChange} required />
+                    <input name="name" className="form-control form-control-sm" value={formData.name || ''} onChange={handleChange} required />
                   </div>
+                  
                   <div className="col-md-6">
                     <label className="text-uppercase text-muted fw-bold small">Category</label>
-                    <input name="category" className="form-control form-control-sm" value={formData.category} onChange={handleChange} />
+                    <input name="category" className="form-control form-control-sm" value={formData.category || ''} onChange={handleChange} />
                   </div>
-                  <div className="col-md-3">
+
+                  <div className="col-md-6">
+                    <label className="text-uppercase text-muted fw-bold small">Location</label>
+                    <input name="room_location" className="form-control form-control-sm" value={formData.room_location || ''} onChange={handleChange} />
+                  </div>
+
+                  <div className="col-md-6">
                     <label className="text-uppercase text-muted fw-bold small">Quantity</label>
-                    <input type="number" name="quantity" className="form-control form-control-sm" value={formData.quantity} onChange={handleChange} />
+                    <input type="number" name="quantity" className="form-control form-control-sm" value={formData.quantity || 0} onChange={handleChange} />
                   </div>
-                  <div className="col-md-3">
+
+                  <div className="col-md-6">
                     <label className="text-uppercase text-muted fw-bold small">Price</label>
-                    <input type="number" name="price" className="form-control form-control-sm" value={formData.price} onChange={handleChange} />
+                    <input type="number" step="0.01" name="price" className="form-control form-control-sm" value={formData.price || 0} onChange={handleChange} />
                   </div>
+
                   <div className="col-12">
                     <label className="text-uppercase text-muted fw-bold small">Description</label>
-                    <textarea name="description" className="form-control form-control-sm" rows="3" value={formData.description} onChange={handleChange} />
-                  </div>
-                  <div className="col-md-4">
-                    <label className="text-uppercase text-muted fw-bold small">Status</label>
-                    <select name="status" className="form-select form-select-sm" value={formData.status} onChange={handleChange}>
-                      <option value="Available">Available</option>
-                      <option value="In Use">In Use</option>
-                      <option value="Maintenance">Maintenance</option>
-                    </select>
-                  </div>
-                  <div className="col-md-4">
-                    <label className="text-uppercase text-muted fw-bold small">Location</label>
-                    <input name="room_location" className="form-control form-control-sm" value={formData.room_location} onChange={handleChange} />
-                  </div>
-                  <div className="col-md-4">
-                    <label className="text-uppercase text-muted fw-bold small">Assigned To</label>
-                    <input name="assigned_to" className="form-control form-control-sm" value={formData.assigned_to} onChange={handleChange} />
+                    <textarea name="description" className="form-control form-control-sm" rows="3" value={formData.description || ''} onChange={handleChange} />
                   </div>
                 </div>
               </div>
+
               <div className="modal-footer border-0 bg-light rounded-bottom-4">
                 <button type="button" className="btn btn-secondary btn-sm px-4" onClick={onClose}>Cancel</button>
                 <button type="submit" className="btn bg-purple btn-sm px-4" disabled={saving}>

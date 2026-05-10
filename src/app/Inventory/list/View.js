@@ -119,7 +119,6 @@ export default function ViewModal({ itemId, onClose }) {
                       <DetailItem className="col-6" label="Category" value={item.category} icon={<i className="bi bi-collection"></i>} />
                       <DetailItem className="col-6" label="In Stock" value={`${item.quantity} ${item.unit || 'units'}`} icon={<i className="bi bi-stack"></i>} />
                       <DetailItem className="col-6" label="Location" value={item.room_location} icon={<i className="bi bi-geo-alt"></i>} />
-                      <DetailItem className="col-6" label="Assigned To" value={item.assigned_to} icon={<i className="bi bi-person-badge"></i>} />
                       
                       <div className="col-12 mt-2">
                         <label className="text-uppercase text-muted fw-bold mb-2" style={{ fontSize: '10px' }}>Description</label>
