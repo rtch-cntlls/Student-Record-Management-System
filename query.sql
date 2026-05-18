@@ -44,26 +44,3 @@ CREATE TABLE archived_student_records (
 
 -- "dev": "next dev",
 
-
-1. Requests & Issuance (Borrowing)
-In a school, items aren't just "in stock"—they are borrowed by teachers or students (laptops, projectors, lab kits).
-
-Purpose: Track who has what item and when it’s due back.
-Key Features: Borrower name, department (Science, Math, etc.), expected return date, and "Issued" status.
-2. Maintenance & Repairs
-School equipment (printers, AC units, lab microscopes) needs regular servicing.
-
-Purpose: Move items from "Available" to "Maintenance" and log what was fixed.
-Key Features: Repair logs, cost of repair, and "Next Service Date" reminders.
-3. Suppliers & Procurement
-Keep track of where the school buys its desks, chalk, or computers.
-
-Purpose: Manage contact details for vendors and warranty information.
-Key Features: Supplier name, contact person, and history of purchases.
-4. Disposal / Write-off Log
-School assets eventually break or become obsolete (e.g., old CRT monitors).
-
-Purpose: Audit trail for items that are no longer in the building.
-Key Features: Reason for disposal (Broken, Stolen, Sold, Donated) and approval date.
-
-in inventory i recently added this feature now im going to create the  Requests & Issuance (Borrowing) can you suggest what flow and ui

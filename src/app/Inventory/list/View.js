@@ -14,7 +14,7 @@ export default function ViewModal({ itemId, onClose }) {
         const supabase = createBrowserSupabaseClient();
         const { data, error } = await supabase
           .from('inventory')
-          .select('*')
+          .select('*, suppliers(name)')
           .eq('id', itemId)
           .single();
 
@@ -128,7 +128,7 @@ export default function ViewModal({ itemId, onClose }) {
                       </div>
 
                       <div className="col-6 mt-2">
-                        <DetailItem label="Supplier" value={item.supplier} icon={<i className="bi bi-truck"></i>} />
+                        <DetailItem label="Supplier" value={item.suppliers?.name || "Unknown Vendor"} icon={<i className="bi bi-truck"></i>} />
                       </div>
                       <div className="col-6 mt-2">
                         <DetailItem label="Purchase Date" value={formatDate(item.purchase_date)} icon={<i className="bi bi-calendar3"></i>} />

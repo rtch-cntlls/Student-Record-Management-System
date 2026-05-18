@@ -73,10 +73,10 @@ export default function IssuancePage() {
             </div>
           </div>
 
-          <div className="card border-0 shadow-sm overflow-hidden">
+          <div className="card border-0 rounded-0 shadow-sm overflow-hidden">
             <div className="table-responsive">
               <table className="table align-middle mb-0" style={{ fontSize: '13px' }}>
-                <thead className="bg-light text-uppercase tracking-wider">
+                <thead className="bg-light text-uppercase">
                   <tr>
                     <th className="ps-4 py-3 text-secondary small fw-bold" style={{ width: '30%' }}>Item Details</th>
                     <th className="py-3 text-secondary small fw-bold" style={{ width: '20%' }}>Borrower</th>
@@ -147,7 +147,14 @@ export default function IssuancePage() {
                             </div>
                           </div>
                         </td>
-                        <td className="text-dark fw-medium">{item.borrower_name}</td>
+                        <td className="text-dark fw-medium">
+                          <div className="d-flex align-items-center">
+                            <div className="bg-purple text-dark rounded-circle d-flex align-items-center justify-content-center me-2" style={{ width: '22px', height: '22px', fontSize: '0.65rem' }}>
+                              <i className="bi bi-person"></i>
+                            </div>
+                            <span>{item.borrower_name || "Guest User"}</span>
+                          </div>
+                        </td>
                         <td>
                           <span className="badge bg-light text-secondary border fw-medium px-2 py-1" style={{ fontSize: '11px', borderRadius: '4px' }}>
                             {item.department}

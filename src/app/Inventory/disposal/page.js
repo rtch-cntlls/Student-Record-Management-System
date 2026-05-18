@@ -35,7 +35,7 @@ export default function DisposalPage() {
           <div className="d-flex justify-content-between align-items-center mb-4">
             <div>
               <h5 className="fw-bold mb-0 text-custom" style={{ color: '#0a2455' }}>
-                <i className="bi bi-trash3-fill me-2 text-danger"></i>Disposal & Write-off Registry
+                <i className="bi bi-trash3-fill me-1 text-custom"></i>Disposal & Write-off Registry
               </h5>
               <p className="text-muted small mb-0">Permanent audit trail and de-registration records for decommissioned school property</p>
             </div>
@@ -55,8 +55,8 @@ export default function DisposalPage() {
           </div>
 
           <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0 bg-white shadow-sm">
-              <thead className="table-light">
+            <table className="table align-middle mb-0 bg-white shadow-sm">
+              <thead className="">
                 <tr>
                   <th className="ps-4 py-3 text-muted small fw-bold">DECOMMISSIONED ASSET</th>
                   <th className="py-3 text-muted small fw-bold">ASSET REF ID</th>
@@ -69,14 +69,17 @@ export default function DisposalPage() {
                 {loading ? (
                   <tr><td colSpan="5" className="text-center py-5 text-muted">Loading disposal registry files...</td></tr>
                 ) : currentLogs.length === 0 ? (
-                  <tr>
-                    <td colSpan="5" className="text-center py-5 text-muted bg-white">
-                      <i className="bi bi-archive fs-1 d-block mb-2 opacity-25"></i>
-                      <p className="small mb-0">
-                        {searchQuery ? "No matching records found." : "Disposal ledger clear. No historic property removals logged."}
-                      </p>
-                    </td>
-                  </tr>
+                    <tr>
+                      <td colSpan="5" className="text-center py-5 text-secondary">
+                        <div className="py-4">
+                          <i className="bi bi-inbox fs-1 d-block mb-3 text-secondary opacity-50"></i>
+                          <h6 className="fw-semibold text-dark mb-1">No Data Available</h6>
+                          <p className="small mb-0">
+                            {searchQuery ? "No matching records found." : "Disposal ledger clear. No historic property removals logged."}
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
                 ) : currentLogs.map(log => (
                   <tr key={log.id}>
                     <td className="ps-4">

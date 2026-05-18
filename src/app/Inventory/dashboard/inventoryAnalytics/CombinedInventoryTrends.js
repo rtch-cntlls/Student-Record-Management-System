@@ -63,7 +63,7 @@ export default function CombinedInventoryTrends() {
 
         const formattedData = monthLabels.map(month => ({
           month,
-          "New Item": analyticsMap[month].Influx,
+          "New Stock": analyticsMap[month].Influx,
           "Checkouts": analyticsMap[month].Demand
         }));
 

@@ -76,9 +76,9 @@ export default function Cards() {
             totalItems: data.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0),
             totalCategories,
             totalValue: data.reduce((sum, i) => sum + (Number(i.quantity) * Number(i.price) || 0), 0),
-            itemGrowth: calcGrowth(currentMonthItems, prevMonthItems).toFixed(1),
-            categoryGrowth: categoryGrowth.toFixed(1),
-            valueGrowth: calcGrowth(currentMonthValue, prevMonthValue).toFixed(1)
+            itemGrowth: Number(calcGrowth(currentMonthItems, prevMonthItems).toFixed(1)),
+            categoryGrowth: Number(categoryGrowth.toFixed(1)),
+            valueGrowth: Number(calcGrowth(currentMonthValue, prevMonthValue).toFixed(1))
           });
         }
       } catch (err) {
@@ -88,6 +88,19 @@ export default function Cards() {
 
     fetchStats();
   }, []);
+
+  const formatCurrencyValue = (value) => {
+    if (value >= 1_000_000_000) {
+      return `₱${(value / 1_000_000_000).toFixed(1)}B`;
+    }
+    if (value >= 1_000_000) {
+      return `₱${(value / 1_000_000).toFixed(1)}M`;
+    }
+    if (value >= 1000) {
+      return `₱${(value / 1000).toFixed(1)}K`;
+    }
+    return `₱${value.toFixed(2)}`;
+  };
 
   const statCards = [
     { 
@@ -104,7 +117,7 @@ export default function Cards() {
     },
     { 
       label: "Total Value", 
-      value: `₱${(stats.totalValue / 1000).toFixed(1)}k`, 
+      value: formatCurrencyValue(stats.totalValue), 
       icon: 'bi bi-wallet',
       growth: stats.valueGrowth 
     }
@@ -122,12 +135,11 @@ export default function Cards() {
               
               <div className="d-flex align-items-baseline mt-2">
                 <h4 className="card-text m-0 fw-bold">{stat.value}</h4>
-               
               </div>
               
               <div className="text-muted mt-1" style={{ fontSize: '0.7rem' }}>
-                <span className={`ms-2 small fw-bold ${parseFloat(stat.growth) >= 0 ? 'text-success' : 'text-danger'}`}>
-                  <i className={`me-1 bi bi-caret-${parseFloat(stat.growth) >= 0 ? 'up-fill' : 'down-fill'}`}></i>
+                <span className={`ms-2 small fw-bold ${stat.growth >= 0 ? 'text-success' : 'text-danger'}`}>
+                  <i className={`me-1 bi bi-caret-${stat.growth >= 0 ? 'up-fill' : 'down-fill'}`}></i>
                   {Math.abs(stat.growth)}%
                 </span>
                 <span className="ms-1"> vs. last month</span>

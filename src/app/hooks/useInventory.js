@@ -51,11 +51,14 @@ export function useInventory() {
   }, [items]);
 
   const filteredItems = useMemo(() => {
+    const lowerQuery = searchQuery.toLowerCase();
+    
     return items.filter(item => {
       const matchesSearch = 
-        item.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.id?.toString().includes(searchQuery);
+        item.name?.toLowerCase().includes(lowerQuery) ||
+        item.category?.toLowerCase().includes(lowerQuery) ||
+        item.id?.toString().includes(lowerQuery) ||
+        (item.suppliers?.name && item.suppliers.name.toLowerCase().includes(lowerQuery));
         
       const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
       return matchesSearch && matchesCategory;

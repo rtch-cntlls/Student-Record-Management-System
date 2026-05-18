@@ -20,6 +20,7 @@ export default function RecentIssuancePage() {
             id, 
             borrower_name, 
             issue_date,
+            department,
             inventory ( name )
           `)
           .order('issue_date', { ascending: false })
@@ -42,7 +43,7 @@ export default function RecentIssuancePage() {
       <div className="card border-0 rounded shadow-sm bg-white overflow-hidden">
 
         <div className="card-header bg-white border-bottom border-light ">
-          <h6 className="m-0 fw-bold text-dark">Recent Issuances</h6>
+          <h6 className="mb-1 fw-bold text-dark">Recent Issuances</h6>
           <p className="m-0 text-muted small">A quick look at the latest items checked out.</p>
         </div>
 
@@ -53,6 +54,7 @@ export default function RecentIssuancePage() {
                         <tr>
                         <th className="ps-3 py-2 text-muted fw-bold">Item Name</th>
                         <th className="py-2 text-muted fw-bold">Borrower</th>
+                        <th className="py-2 text-muted fw-bold">Department</th>
                         <th className="pe-3 py-2 text-muted fw-bold">Issued Date</th>
                         </tr>
                     </thead>
@@ -66,7 +68,7 @@ export default function RecentIssuancePage() {
                         </tr>
                         ) : issuances.length === 0 ? (
                         <tr>
-                            <td colSpan={3} className="text-center py-4 text-muted small">
+                            <td colSpan={4} className="text-center py-4 text-muted small">
                             <i className="bi bi-inbox fs-5 d-block mb-1 text-muted opacity-50"></i>
                             No records found.
                             </td>
@@ -77,13 +79,17 @@ export default function RecentIssuancePage() {
                             <td className="ps-3 py-2 fw-semibold text-dark">
                                 {record.inventory?.name || "Unspecified Item"}
                             </td>
-
+                            <td>
+                              <span className="badge bg-light text-secondary border fw-medium px-2 py-1" style={{ fontSize: '11px', borderRadius: '4px' }}>
+                                {record.department}
+                              </span>
+                            </td>
                             <td className="py-2">
                                 <div className="d-flex align-items-center">
-                                <div className="bg-light text-dark rounded-circle d-flex align-items-center justify-content-center me-2" style={{ width: '22px', height: '22px', fontSize: '0.65rem' }}>
-                                    <i className="bi bi-person"></i>
-                                </div>
-                                <span>{record.borrower_name || "Guest User"}</span>
+                                  <div className="bg-purple text-dark rounded-circle d-flex align-items-center justify-content-center me-2" style={{ width: '22px', height: '22px', fontSize: '0.65rem' }}>
+                                      <i className="bi bi-person"></i>
+                                  </div>
+                                  <span>{record.borrower_name || "Guest User"}</span>
                                 </div>
                             </td>
 
