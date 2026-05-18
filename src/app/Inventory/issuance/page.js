@@ -1,132 +1,19 @@
-'use client'
+'use client';
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Sidebar from "../../../components/sidebar";
 import Header from "../../../components/header";
-import Swal from "sweetalert2";
-import { createBrowserSupabaseClient } from "@/utils/supabaseClient"; 
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useIssuance } from "../../hooks/useIssuance";
 
 export default function IssuancePage() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDept, setSelectedDept] = useState("All");
-  
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
-  const router = useRouter();
-  const supabase = createBrowserSupabaseClient();
+  const [activeTab, setActiveTab] = useState('active');
 
-  const departments = ["All", ...new Set(items.map(item => item.department).filter(Boolean))];
-
-  const fetchIssuance = async () => {
-    setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from('issuance') 
-        .select(`
-          id, 
-          inventory_id,
-          borrower_name, 
-          department, 
-          issue_date, 
-          due_date, 
-          status,
-          inventory ( name, image )
-        `)
-        .eq('status', 'Issued')
-        .order('due_date', { ascending: true });
-  
-      if (error) throw error;
-      setItems(data || []);
-    } catch (err) {
-      console.error("Error:", err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchIssuance(); }, []);
-
-  const filteredItems = items.filter(item => {
-    const matchesSearch = item.borrower_name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          item.inventory?.name?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDept = selectedDept === "All" || item.department === selectedDept;
-    return matchesSearch && matchesDept;
-  });
-
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredItems.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
-
-  const handleReturn = async (id, inventoryId) => {
-    const { isConfirmed } = await Swal.fire({
-      title: "Confirm Item Return",
-      text: "By checking this in, you confirm the item has been inspected and is in good condition.",
-      icon: "question",
-      iconColor: "#6366f1",
-      showCancelButton: true,
-      confirmButtonText: "Yes, Confirm",
-      cancelButtonText: "Cancel",
-      confirmButtonColor: "#0a2455", 
-      cancelButtonColor: "#d33",
-      background: "#ffffff",
-      reverseButtons: true,
-      customClass: {
-        popup: "rounded-4 border-0 shadow-lg",
-        title: "fw-bold fs-5 text-dark",
-        htmlContainer: "text-muted small",
-      },
-      buttonsStyling: true 
-    });
-
-    if (isConfirmed) {
-      try {
-        const { error: issuanceError } = await supabase
-          .from('issuance')
-          .update({ status: 'Returned' })
-          .eq('id', id);
-
-        if (issuanceError) throw issuanceError;
-
-        const { error: inventoryError } = await supabase
-          .from('inventory')
-          .update({ status: 'Available' })
-          .eq('id', inventoryId);
-
-        if (inventoryError) throw inventoryError;
-
-        Swal.fire({
-          icon: 'success',
-          iconColor: '#22c55e',
-          title: 'Return Processed',
-          html: 'The item has been successfully restored to the inventory.',
-          background: '#ffffff',
-          timer: 3000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-          padding: '2rem',
-          customClass: {
-            popup: 'rounded-5 border-0 shadow-lg',
-            title: 'fw-bold fs-4 text-dark',
-            htmlContainer: 'text-secondary mt-2'
-          }
-        });
-        fetchIssuance();
-      } catch (err) {
-        console.error("Error returning item:", err.message);
-        Swal.fire("Error", "Failed to update record: " + err.message, "error");
-      }
-    }
-  };
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, selectedDept]);
+  const {
+    currentItems, loading, searchQuery, setSearchQuery, selectedDept,
+    setSelectedDept, departments, currentPage, setCurrentPage, totalPages, handleReturn,
+  } = useIssuance(10, activeTab);
 
   return (
     <div className="d-flex min-vh-100">
@@ -135,85 +22,173 @@ export default function IssuancePage() {
         <Header />
         
         <div className="p-4">
-          <div className="d-flex justify-content-between align-items-center mb-2">
+          <div className="d-flex justify-content-between align-items-center mb-3">
             <div>
-              <h5 className="fw-bold mb-0">Issuance & Borrowing</h5>
-              <p className="text-muted small">Track school assets currently in possession of staff/students</p>
+              <h5 className="fw-bold mb-0 text-custom">
+                <i className="bi bi-journal-text me-2"></i>
+                Issuance & Borrowing</h5>
+              <p className="text-muted small mb-0">Track school assets currently in possession of staff/students</p>
             </div>
            
             <Link href="/Inventory/issuance/Create">
-             <button className="btn bg-purple btn-sm shadow-sm" style={{fontSize: '12px'}}>
+              <button className="btn bg-purple btn-sm shadow-sm text-white" style={{fontSize: '12px'}}>
                 <i className="bi bi-plus-circle me-2"></i>New Issue Request
-            </button>
+              </button>
             </Link>
           </div>
 
-          <div className="d-flex gap-2 mb-3">
-            <div className="position-relative" style={{ maxWidth: "300px", width: "100%" }}>
-              <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"></i>
-              <input 
-                type="text" 
-                className="form-control form-control-sm ps-4 border-0 shadow-sm" 
-                placeholder="Search borrower or item..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <button 
+                className={`btn btn-link text-decoration-none rounded-0 ${activeTab === 'active' ? 'text-custom border-bottom border-2 bg-secondary-subtle rounded-top-1' : 'text-muted'}`}
+                style={{ color: activeTab === 'active' ? '#0a2455' : undefined, fontSize: '12px' }}
+                onClick={() => { setActiveTab('active'); setCurrentPage(1); }} >
+                <i className="bi bi-folder-check me-2"></i>Active Issuances
+              </button>
+              <button 
+                className={`btn btn-link text-decoration-none rounded-0 ${activeTab === 'history' ? 'text-custom border-bottom border-2 bg-secondary-subtle rounded-top-1' : 'text-muted'}`}
+                style={{ color: activeTab === 'history' ? '#0a2455' : undefined, fontSize: '12px' }}
+                onClick={() => { setActiveTab('history'); setCurrentPage(1); }}  >
+                <i className="bi bi-clock-history me-2"></i>Return Logs
+              </button>
             </div>
-            <select 
-              className="form-select form-select-sm border-0 shadow-sm w-auto"
-              value={selectedDept}
-              onChange={(e) => setSelectedDept(e.target.value)}
-            >
-              {departments.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
+
+            <div className="d-flex gap-2">
+              <div className="position-relative" style={{ maxWidth: "300px", width: "100%" }}>
+                <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2 me-3 text-muted"></i>
+                <input 
+                  type="text" 
+                  className="form-control form-control-sm ps-4 border-0 shadow-sm" 
+                  placeholder="Search borrower or item..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+              <select 
+                className="form-select form-select-sm border-0 shadow-sm w-auto"
+                value={selectedDept}
+                onChange={(e) => setSelectedDept(e.target.value)}  >
+                {departments.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
           </div>
 
-          <div className="card border-0 shadow-sm rounded-0 overflow-hidden">
+          <div className="card border-0 shadow-sm overflow-hidden">
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
-                <thead className="bg-light">
+              <table className="table align-middle mb-0" style={{ fontSize: '13px' }}>
+                <thead className="bg-light text-uppercase tracking-wider">
                   <tr>
-                    <th className="ps-4 py-3 text-muted small fw-bold">ITEM</th>
-                    <th className="py-3 text-muted small fw-bold">BORROWER</th>
-                    <th className="py-3 text-muted small fw-bold">DEPARTMENT</th>
-                    <th className="py-3 text-muted small fw-bold">DUE DATE</th>
-                    <th className="py-3 text-muted small fw-bold text-end pe-4">ACTION</th>
+                    <th className="ps-4 py-3 text-secondary small fw-bold" style={{ width: '30%' }}>Item Details</th>
+                    <th className="py-3 text-secondary small fw-bold" style={{ width: '20%' }}>Borrower</th>
+                    <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Department</th>
+                    <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Issued Date</th>
+                    
+                    {activeTab === 'active' ? (
+                      <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Due Date</th>
+                    ) : (
+                      <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Returned Date</th>
+                    )}
+                    
+                    {activeTab === 'history' && (
+                      <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Condition</th>
+                    )}
+                    
+                    {activeTab === 'active' && (
+                      <th className="py-3 text-secondary small fw-bold text-end pe-4" style={{ width: '10%' }}>Action</th>
+                    )} 
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="border-0">
                   {loading ? (
-                      <tr><td colSpan="8" className="text-center py-5 text-muted">Loading...</td></tr>
-                    ) : currentItems.length === 0 ? (
-                      <tr>
-                        <td colSpan="9" className="text-center py-5 text-muted">
-                          <i className="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
-                          <p>{searchQuery ? "No items match your search." : "No items found."}</p>
-                        </td>
-                      </tr>
+                    <tr>
+                      <td colSpan="7" className="text-center py-5 text-secondary">
+                        <div className="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                        <span>Loading records...</span>
+                      </td>
+                    </tr>
+                  ) : currentItems.length === 0 ? (
+                    <tr>
+                      <td colSpan="7" className="text-center py-5 text-secondary">
+                        <div className="py-4">
+                          <i className="bi bi-inbox fs-1 d-block mb-3 text-secondary opacity-50"></i>
+                          <h6 className="fw-semibold text-dark mb-1">No Data Available</h6>
+                          <p className="text-muted small mb-0">
+                            {searchQuery 
+                              ? "No matching asset allocations found for your queries." 
+                              : activeTab === 'active' ? "There are currently no active asset allocations." : "Historical log register is empty."}
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
                   ) : currentItems.map(item => {
-                    const isOverdue = new Date(item.due_date) < new Date();
+                    const isOverdue = activeTab === 'active' && new Date(item.due_date) < new Date();
+
+                    const conditionColors = {
+                      Good: "bg-success-subtle text-success border border-success-subtle",
+                      Damaged: "bg-warning-subtle text-warning border border-warning-subtle",
+                      Lost: "bg-danger-subtle text-danger border border-danger-subtle"
+                    };
+                    const badgeClass = conditionColors[item.condition_on_return] || "bg-light text-secondary border";
+
                     return (
-                      <tr key={item.id}>
-                        <td className="ps-4">
+                      <tr key={item.id} className="border-bottom align-middle hover-row">
+                        <td className="ps-4 py-3">
                           <div className="d-flex align-items-center">
-                            <img src={item.inventory?.image || "/placeholder.png"} width={40} className="rounded me-3 border" />
-                            <span className="fw-bold">{item.inventory?.name}</span>
+                            <img 
+                              src={item.inventory?.image || "/placeholder.png"} 
+                              width={36} 
+                              height={36}
+                              className="rounded object-fit-cover me-3 border bg-white" 
+                              alt={item.inventory?.name || "Asset"} 
+                            />
+                            <div className="d-flex flex-column" style={{ maxWidth: '220px' }}>
+                              <span className="fw-semibold text-dark text-truncate">{item.inventory?.name || "Unknown Asset"}</span>
+                              <span className="text-muted small text-truncate">ID: #{item.inventory_id}</span>
+                            </div>
                           </div>
                         </td>
-                        <td>{item.borrower_name}</td>
-                        <td><span className="badge bg-light text-dark border">{item.department}</span></td>
+                        <td className="text-dark fw-medium">{item.borrower_name}</td>
                         <td>
-                          <span className={`fw-bold ${isOverdue ? 'text-danger' : ''}`}>
-                            {new Date(item.due_date).toLocaleDateString()}
-                            {isOverdue && <i className="bi bi-exclamation-circle ms-1"></i>}
+                          <span className="badge bg-light text-secondary border fw-medium px-2 py-1" style={{ fontSize: '11px', borderRadius: '4px' }}>
+                            {item.department}
                           </span>
                         </td>
-                        <td className="pe-4 text-end">
-                          <button 
-                            onClick={() => handleReturn(item.id, item.inventory_id)}
-                            className="btn btn-sm btn-outline-success rounded-pill px-3">
-                            Return
-                          </button>
+                        <td className="text-secondary" style={{fontSize: '12px'}}>{new Date(item.issue_date).toLocaleDateString(undefined)}</td>
+
+                        <td>
+                          {activeTab === 'active' ? (
+                            <span className={`d-inline-flex align-items-center ${isOverdue ? 'text-danger' : 'text-primary'}`}
+                              style={{ fontSize: '11px' }}>
+                              {new Date(item.due_date).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                              {isOverdue && <i className="bi bi-exclamation-circle-fill ms-1" title="Overdue Submission"></i>}
+                            </span>
+                          ) : (
+                            <span className="text-success" style={{fontSize: '12px'}}>
+                              {item.return_date ? new Date(item.return_date).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Processed'}
+                            </span>
+                          )}
+                        </td>
+
+                        {activeTab === 'history' && (
+                          <td>
+                            <span className={`badge px-2 py-1 rounded-3 bg-purple`} style={{ fontSize: '11px' }}>
+                              {item.condition_on_return || "Unassigned"}
+                            </span>
+                          </td>
+                        )}
+
+                        <td className="pe-4 py-3 text-end">
+                          {activeTab === 'active' && (
+                            <button 
+                              onClick={() => handleReturn(item.id, item.inventory_id)}
+                              className={`btn btn-sm px-3 d-inline-flex align-items-center justify-content-center transition-all ${
+                                isOverdue ? 'btn-danger shadow-sm' : 'bg-purple'
+                              }`}
+                              style={{ fontSize: '12px', borderRadius: '5px', height: '30px' }} >
+                              <i className="bi bi-arrow-return-left me-2"></i>
+                              Return
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );
@@ -223,23 +198,21 @@ export default function IssuancePage() {
             </div>
 
             {!loading && totalPages > 1 && (
-              <div className="card-footer bg-white border-top-0 py-3 px-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-                <small className="text-muted">Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong></small>
+              <div className="card-footer bg-white border-top py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+                <span className="text-muted small">Showing Page <strong className="text-dark">{currentPage}</strong> of <strong className="text-dark">{totalPages}</strong></span>
                 <nav>
                   <ul className="pagination pagination-sm mb-0 gap-1">
                     <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
                       <button 
-                        className="page-link border-0 bg-light text-dark px-3 rounded" 
-                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                      >
-                        Prev
+                        className="page-link border bg-white text-dark px-3 rounded-2 fw-medium" 
+                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} >
+                        Previous
                       </button>
                     </li>
                     <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
                       <button 
-                        className="page-link border-0 bg-light text-dark px-3 rounded" 
-                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                      >
+                        className="page-link border bg-white text-dark px-3 rounded-2 fw-medium" 
+                        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))} >
                         Next
                       </button>
                     </li>

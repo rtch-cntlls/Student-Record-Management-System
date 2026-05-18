@@ -37,8 +37,23 @@ export default function CreateIssuance() {
     fetchData();
   }, [supabase]);
 
+  const handleItemSelect = (itemId) => {
+    setFormData({ ...formData, inventory_id: itemId });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!formData.inventory_id) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Selection Required',
+        text: 'Please select an item from the available list below before processing.',
+        confirmButtonColor: '#6366f1'
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -103,7 +118,7 @@ export default function CreateIssuance() {
         <main className="p-4 m-auto">
           <div className="d-flex justify-content-between align-items-center mb-2">
             <div>
-              <h5 className="fw-bold m-0 text-dark">Issue Inventory</h5>
+              <h5 className="fw-bold m-0 text-custom">Issue Inventory</h5>
               <p className="text-muted small">Authorize an item transfer to a department or staff member.</p>
             </div>
             <button className="btn btn-custom border-secondary btn-sm px-4"
@@ -115,45 +130,82 @@ export default function CreateIssuance() {
           </div>
 
           <form onSubmit={handleSubmit} className="row g-4">
-            <div className="col-lg-7">
-              <div className="card border-0 shadow-sm h-100">
-                <div className="card-body p-4">
-                <p className="fw-bold mb-4 text-uppercase text-custom">Asset Selection</p>
 
-                  <div className="mb-4">
-                    <label className="form-label small fw-semibold text-muted text-uppercase">Select Available Asset</label>
-                    <select 
-                      required
-                      className="form-select form-select-sm py-2 bg-light"
-                      onChange={(e) => setFormData({...formData, inventory_id: e.target.value})}  >
-                      <option value="">Select Available Items</option>
-                      {availableItems.map(item => (
-                        <option key={item.id} value={item.id}>
-                          {item.name} • {item.category}
-                        </option>
-                      ))}
-                    </select>
+            <div className="col-lg-7">
+              <div className="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div className="card-body p-4 d-flex flex-column">
+                  <div className="border-bottom pb-2 mb-3">
+                    <h6 className="fw-bold text-uppercase tracking-wider text-secondary mb-1" style={{ fontSize: '12px' }}>Asset Parameters</h6>
+                    <p className="text-muted small mb-0">Select an available item directly from the list below.</p>
+                  </div>
+                  <div className="mb-4 flex-grow-1">
+                    <label className="form-label text-dark fw-semibold mb-2" style={{ fontSize: '13px' }}>
+                      Available Item List
+                    </label>
+                    
+                    <div 
+                      className="border rounded-3 bg-light overflow-auto p-2" 
+                      style={{ maxHeight: '280px', minHeight: '200px' }} >
+                      {availableItems.length === 0 ? (
+                        <div className="d-flex flex-column align-items-center justify-content-center p-5 text-muted small h-100">
+                          <i className="bi bi-box-seam fs-3 mb-2 text-secondary"></i>
+                          <span>No items currently available for issuance.</span>
+                        </div>
+                      ) : (
+                        availableItems.map((item) => {
+                          const isSelected = formData.inventory_id === item.id;
+                          return (
+                            <div 
+                              key={item.id} 
+                              className={`p-3 mb-2 rounded-2 d-flex align-items-center justify-content-between border custom-item-row`}
+                              style={{ 
+                                cursor: 'pointer', 
+                                fontSize: '13.5px',
+                                transition: 'all 0.15s ease',
+                                backgroundColor: isSelected ? '#f0f3ff' : '#ffffff',
+                                borderColor: isSelected ? '#6366f1' : '#e0e0e0',
+                                boxShadow: isSelected ? '0 2px 4px rgba(99, 102, 241, 0.1)' : 'none'
+                              }}
+                              onClick={() => handleItemSelect(item.id)} >
+                              <div className="d-flex align-items-center gap-3">
+                                <div className="text-primary fs-5 d-flex align-items-center">
+                                  <i className={`bi ${isSelected ? 'bi-check-circle-fill text-indigo' : 'bi-circle text-muted'}`}></i>
+                                </div>
+                                <div>
+                                  <span className={`d-block text-dark ${isSelected ? 'fw-bold' : 'fw-medium'}`}>{item.name}</span>
+                                  <span className="text-muted small d-block" style={{ fontSize: '11px' }}>Category: {item.category}</span>
+                                </div>
+                              </div>
+                              <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style={{ fontSize: '10px', padding: '5px 10px' }}>Available</span>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
                   </div>
 
-                  <div className="row">
-                    <div className="col-md-6 mb-3">
-                      <label className="form-label small fw-semibold text-muted text-uppercase">Condition on Issue</label>
+                  <div className="row g-3 mt-auto">
+                    <div className="col-md-6">
+                      <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Condition on Outtake</label>
                       <select 
-                        className="form-select form-select-sm bg-light py-2"
+                        className="form-select border-1 bg-white p-2.5 shadow-sm-hover"
+                        style={{ fontSize: '14px' }}
                         value={formData.condition_on_issue}
                         onChange={(e) => setFormData({...formData, condition_on_issue: e.target.value})} >
                         <option value="Excellent">Excellent (New)</option>
-                        <option value="Good Condition">Good Condition</option>
+                        <option value="Good Condition">Good / Normal</option>
                         <option value="Minor Scratches">Minor Scratches</option>
                         <option value="Requires Attention">Requires Attention</option>
                       </select>
                     </div>
+                    
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold text-muted text-uppercase">Return Due Date</label>
+                      <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Return Due Date</label>
                       <input 
                         required
                         type="date" 
-                        className="form-control border-0 bg-light py-2" 
+                        className="form-control border-1 bg-white p-2.5 shadow-sm-hover" 
+                        style={{ fontSize: '14px' }}
                         min={new Date().toISOString().split('T')[0]}
                         onChange={(e) => setFormData({...formData, due_date: e.target.value})}
                       />
@@ -164,41 +216,57 @@ export default function CreateIssuance() {
             </div>
 
             <div className="col-lg-5">
-              <div className="card border-0 shadow-sm h-100">
+              <div className="card border-0 shadow-sm rounded-3 bg-white h-100 d-flex flex-column justify-content-between">
                 <div className="card-body p-4">
-                  <p className="fw-bold mb-4 text-uppercase text-custom">Borrower Details</p>
+                  <div className="border-bottom pb-2 mb-4">
+                    <h6 className="fw-bold text-uppercase tracking-wider text-secondary mb-1" style={{ fontSize: '12px' }}>Borrower Specifications</h6>
+                    <p className="text-muted small mb-0">Record assignment destination identity details.</p>
+                  </div>
+
                   <div className="mb-4">
-                    <label className="form-label small fw-semibold text-muted text-uppercase">Full Name</label>
+                    <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Recipient Full Name</label>
                     <input 
                       required
                       type="text" 
-                      className="form-control border-0 bg-light py-2" 
-                      placeholder="Enter staff/student name"
+                      className="form-control border-1 bg-white p-2.5 shadow-sm-hover" 
+                      style={{ fontSize: '14px' }}
+                      placeholder="e.g., Dr. Jane Doe"
                       onChange={(e) => setFormData({...formData, borrower_name: e.target.value})}
                     />
                   </div>
 
                   <div className="mb-4">
-                    <label className="form-label small fw-semibold text-muted text-uppercase">Department</label>
+                    <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Responsible Department</label>
                     <select 
                       required
-                      className="form-select form-select-sm border-0 bg-light py-2"
+                      className="form-select border-1 bg-white p-2.5 shadow-sm-hover"
+                      style={{ fontSize: '14px' }}
                       onChange={(e) => setFormData({...formData, department: e.target.value})} >
-                      <option value="">Choose Department...</option>
+                      <option value="">Select organizational division...</option>
                       {['Science', 'Mathematics', 'ICT', 'P.E.', 'Arts', 'Admin'].map(dept => (
                         <option key={dept} value={dept}>{dept}</option>
                       ))}
                     </select>
                   </div>
+                </div>
 
+                <div className="p-4 pt-0">
                   <button 
                     type="submit" 
                     disabled={loading}
-                    className="btn bg-purple w-100 btn-sm py-2 shadow-sm d-flex align-items-center justify-content-center gap-2" >
+                    className="btn bg-purple w-100 shadow-sm text-white fw-semibold d-inline-flex align-items-center justify-content-center gap-2 rounded-2" 
+                    style={{ fontSize: '14px', transition: 'all 0.15s ease' }}
+                  >
                     {loading ? (
-                      <span className="spinner-border spinner-border-sm" role="status"></span>
+                      <>
+                        <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <span>Processing Assignment...</span>
+                      </>
                     ) : (
-                      <>Confirm Issuance</>
+                      <>
+                        <i className="bi bi-check2-circle fs-6"></i>
+                        <span>Confirm & Dispatch Asset</span>
+                      </>
                     )}
                   </button>
                 </div>

@@ -33,7 +33,7 @@ export default function InventorySidebar() {
   };
 
   return (
-    <div className="vh-100 sticky-top d-flex flex-column bg-white border-end" 
+    <div className="vh-100 sticky-top d-flex flex-column bg-white border-end flex-shrink-0" 
           style={{ width: "200px", transition: "all 0.3s" }}>
 
       <div className="p-4 d-flex align-items-center gap-1">
@@ -75,6 +75,13 @@ export default function InventorySidebar() {
             <Link href="/Inventory/issuance" className={linkClass("/Inventory/issuance")}>
               <i className="bi bi-person-check me-3"></i>
               <span>Issuance</span>
+            </Link>
+          </li>
+
+          <li className="nav-item">
+            <Link href="/Inventory/maintenance" className={linkClass("/Inventory/maintenance")}>
+              <i className="bi bi-tools me-3"></i>
+              <span>Maintenance</span>
             </Link>
           </li>
 
