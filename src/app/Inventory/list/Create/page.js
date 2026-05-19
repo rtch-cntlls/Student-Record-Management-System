@@ -124,7 +124,7 @@ export default function Create() {
                 iconColor: '#6f42c1',
                 timer: 2500,
                 showConfirmButton: false,
-                customClass: { popup: 'rounded-4 border-0 shadow-lg' }
+                customClass: { popup: 'rounded border-0 shadow-lg' }
             });
             
             router.push("/Inventory/list");
@@ -136,7 +136,7 @@ export default function Create() {
                 title: 'Action Failed',
                 text: `Unable to process request: ${error.message}`,
                 confirmButtonColor: '#dc3545',
-                customClass: { popup: 'rounded-4 border-0 shadow-lg' }
+                customClass: { popup: 'rounded border-0 shadow-lg' }
             });
         } finally {
             setLoading(false);
@@ -164,28 +164,23 @@ export default function Create() {
                         <div className="row g-4">
 
                             <div className="col-lg-8">
-                                <div className="card border-0 shadow-sm rounded-3 bg-white mb-4">
+
+                                <div className="card border-0 shadow-sm rounded bg-white mb-4">
                                     <div className="card-body p-4">
-                                        <div className="border-bottom pb-2 mb-4">
-                                            <h6 className="fw-bold text-uppercase text-secondary mb-1" style={{ fontSize: '11px' }}>General Specification Data</h6>
+                                        <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <i className="bi bi-file-earmark-text fs-5"></i>
+                                            <h6 className="fw-bold text-dark mb-0">General Specification Data</h6>
                                         </div>
+                                        
                                         <div className="mb-3">
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Asset Identifier Name</label>
-                                            <input name="name" type="text" className="form-control form-control-sm" placeholder="e.g., MacBook Pro M3" required onChange={handleChange} />
+                                            <label className="form-label text-secondary fw-semibold small mb-1">Asset Identifier Name <span className="text-danger">*</span></label>
+                                            <input name="name" type="text" className="form-control" placeholder="e.g., MacBook Pro M3" required onChange={handleChange} />
                                         </div>
+                                        
                                         <div className="mb-3">
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Technical Description Logs</label>
-                                            <textarea name="description" className="form-control form-control-sm" rows={3} placeholder="Configuration logs..." onChange={handleChange}></textarea>
-                                        </div>
-                                        <div>
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Classification Category Mapping</label>
-                                            <select 
-                                                name="category" 
-                                                className="form-select  shadow-sm-hover"
-                                                style={{ fontSize: '14px' }}
-                                                onChange={handleChange}
-                                                required  >
-                                                <option value="">Select organizational tracking taxonomy...</option>
+                                            <label className="form-label text-secondary fw-semibold small mb-1">Classification Category Mapping <span className="text-danger">*</span></label>
+                                            <select name="category" className="form-select" onChange={handleChange} required>
+                                                <option value="">Select organizational taxonomy...</option>
                                                 <optgroup label="Technology & Hardware">
                                                     <option value="it & computing">IT & Computing Resources</option>
                                                     <option value="av equipment">A/V & Multimedia Items</option>
@@ -202,28 +197,34 @@ export default function Create() {
                                                 </optgroup>
                                             </select>
                                         </div>
+
+                                        <div className="mb-0">
+                                            <label className="form-label text-secondary fw-semibold small mb-1">Technical Description Logs</label>
+                                            <textarea name="description" className="form-control" rows={4} placeholder="Log asset hardware specifications, serial notes, or usage constraints details..." onChange={handleChange}></textarea>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="card border-0 shadow-sm rounded-3 bg-white">
+                                <div className="card border-0 shadow-sm rounded bg-white">
                                     <div className="card-body p-4">
-                                        <div className="border-bottom pb-2 mb-4">
-                                            <h6 className="fw-bold text-uppercase text-secondary mb-1" style={{ fontSize: '11px' }}>Financial Valuation & Supply Capacity</h6>
+                                        <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <i className="bi bi-bank fs-5"></i>
+                                            <h6 className="fw-bold text-dark mb-0">Financial Valuation & Supply Capacity</h6>
                                         </div>
                                         <div className="row g-3">
                                             <div className="col-md-4">
-                                                <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Quantity Count</label>
-                                                <input name="quantity" type="number" min="0" className="form-control form-control-sm" onChange={handleChange} required />
+                                                <label className="form-label text-secondary fw-semibold small mb-1">Quantity Count <span className="text-danger">*</span></label>
+                                                <input name="quantity" type="number" min="0" className="form-control" placeholder="0" onChange={handleChange} required />
                                             </div>
                                             <div className="col-md-4">
-                                                <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Storage Unit Matrix</label>
-                                                <input name="unit" type="text" className="form-control form-control-sm" placeholder="pcs" onChange={handleChange} required />
+                                                <label className="form-label text-secondary fw-semibold small mb-1">Storage Unit Matrix <span className="text-danger">*</span></label>
+                                                <input name="unit" type="text" className="form-control" placeholder="e.g., pcs, units, boxes" onChange={handleChange} required />
                                             </div>
                                             <div className="col-md-4">
-                                                <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Unit Value Cost</label>
-                                                <div className="input-group input-group-sm border rounded-2 overflow-hidden">
-                                                    <span className="input-group-text border-0 bg-light fw-bold text-secondary">₱</span>
-                                                    <input name="price" type="number" step="0.01" min="0" className="form-control border-0 bg-white" onChange={handleChange} required />
+                                                <label className="form-label text-secondary fw-semibold small mb-1">Unit Value Cost <span className="text-danger">*</span></label>
+                                                <div className="input-group">
+                                                    <span className="input-group-text bg-light border-end-0 text-muted fw-medium">₱</span>
+                                                    <input name="price" type="number" step="0.01" min="0" className="form-control border-start-0" placeholder="0.00" onChange={handleChange} required />
                                                 </div>
                                             </div>
                                         </div>
@@ -233,19 +234,30 @@ export default function Create() {
 
                             <div className="col-lg-4 d-flex flex-column gap-4">
 
-                                <div className="card border-0 shadow-sm rounded-3 bg-white">
+                                <div className="card border-0 shadow-sm rounded bg-white">
                                     <div className="card-body p-4">
-                                        <h6 className="fw-bold text-dark mb-3" style={{ fontSize: '13px' }}>Asset Verification Photo</h6>
-                                        <div className="position-relative border-2 rounded-3 d-flex flex-column align-items-center justify-content-center overflow-hidden" style={{ borderStyle: 'dashed', borderColor: '#d1d5db', minHeight: '160px', backgroundColor: '#f9fafb' }}>
+                                        <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <i className="bi bi-image fs-5"></i>
+                                            <h6 className="fw-bold text-dark mb-0">Asset Photo</h6>
+                                        </div>
+                                        <div className="position-relative border-2 rounded-3 d-flex flex-column align-items-center justify-content-center overflow-hidden transition-all" 
+                                             style={{ borderStyle: 'dashed', borderColor: '#cbd5e1', minHeight: '190px', backgroundColor: '#f8fafc' }}>
                                             {preview ? (
-                                                <>
-                                                    <img src={preview} alt="Preview" className="w-100 h-100 position-absolute" style={{ objectFit: 'cover' }} />
-                                                    <button type="button" className="btn btn-sm btn-dark position-absolute top-0 end-0 m-2" onClick={() => {setPreview(null); setFile(null);}}>Reset</button>
-                                                </>
+                                                <div className="w-100 h-100 position-absolute dynamic-preview-wrapper">
+                                                    <img src={preview} alt="Preview" className="w-100 h-100 object-fit-cover" />
+                                                    <div className="position-absolute top-0 end-0 m-2">
+                                                        <button type="button" className="btn btn-sm btn-dark shadow-sm px-2 rounded-2" style={{ fontSize: '11px' }} onClick={() => {setPreview(null); setFile(null);}}>
+                                                            <i className="bi bi-trash me-1"></i> Remove
+                                                        </button>
+                                                    </div>
+                                                </div>
                                             ) : (
-                                                <label htmlFor="itemImage" className="text-center p-3 w-100 m-0" style={{ cursor: 'pointer' }}>
-                                                    <i className="bi bi-cloud-arrow-up fs-3 text-muted"></i>
-                                                    <span className="d-block text-dark fw-semibold small mt-1">Upload File</span>
+                                                <label htmlFor="itemImage" className="text-center p-4 w-100 m-0 d-flex flex-column align-items-center justify-content-center h-100 text-secondary" style={{ cursor: 'pointer' }}>
+                                                    <div className="bg-light rounded-circle p-2 mb-2 border border-white shadow-sm">
+                                                        <i className="bi bi-cloud-arrow-up fs-4"></i>
+                                                    </div>
+                                                    <span className="d-block text-dark fw-bold small">Upload File Image</span>
+                                                    <span className="text-muted tracking-tight mt-0.5" style={{ fontSize: '11px' }}>PNG, JPG, or WEBP formats</span>
                                                     <input type="file" className="d-none" id="itemImage" accept="image/*" onChange={handleFileChange} />
                                                 </label>
                                             )}
@@ -253,43 +265,58 @@ export default function Create() {
                                     </div>
                                 </div>
 
-                                <div className="card border-0 shadow-sm rounded-3 bg-white">
+                                <div className="card border-0 shadow-sm rounded bg-white">
                                     <div className="card-body p-4">
-                                        <div className="border-bottom pb-2 mb-3">
-                                            <h6 className="fw-bold text-dark mb-0" style={{ fontSize: '13px' }}>Procurement & Logistics Mapping</h6>
+                                        <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <i className="bi bi-geo-alt fs-5"></i>
+                                            <h6 className="fw-bold text-dark mb-0">Procurement & Logistics</h6>
                                         </div>
                                         <div className="mb-3">
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Physical Room / Zone Designation</label>
-                                            <input name="room_location" type="text" className="form-control form-control-sm" placeholder="e.g., Server Room Terminal B" onChange={handleChange} />
+                                            <label className="form-label text-secondary fw-semibold small mb-1">Physical Room / Zone Designation</label>
+                                            <input name="room_location" type="text" className="form-control" placeholder="e.g., Server Room Terminal B" onChange={handleChange} />
                                         </div>
                                         <div className="mb-3">
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Active Enterprise Supplier</label>
-                                            <select name="supplier_id" className="form-select form-select-sm" onChange={handleChange} required>
-                                                <option value="">Select verified source vendor...</option>
+                                            <label className="form-label text-secondary fw-semibold small mb-1">Active Enterprise Supplier <span className="text-danger">*</span></label>
+                                            <select name="supplier_id" className="form-select" onChange={handleChange} required>
+                                                <option value="">Select source vendor...</option>
                                                 {suppliers.map(sup => (
                                                     <option key={sup.id} value={sup.id}>{sup.name}</option>
                                                 ))}
                                             </select>
                                         </div>
                                         <div className="mb-3">
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>P.O. Reference Code</label>
-                                            <input name="po_reference" type="text" className="form-control form-control-sm" placeholder="Invoice or P.O. Number" onChange={handleChange} />
+                                            <label className="form-label text-secondary fw-semibold small mb-1">P.O. Reference Code</label>
+                                            <input name="po_reference" type="text" className="form-control" placeholder="Invoice or P.O. Number" onChange={handleChange} />
                                         </div>
                                         <div className="mb-0">
-                                            <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '12px' }}>Acquisition Intake Date</label>
-                                            <input name="purchase_date" type="date" className="form-control form-control-sm" onChange={handleChange} />
+                                            <label className="form-label text-secondary fw-semibold small mb-1">Acquisition Intake Date</label>
+                                            <input name="purchase_date" type="date" className="form-control" onChange={handleChange} />
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="card border-0 bg-transparent p-0">
-                                    <button type="submit" disabled={loading} className="btn bg-purple w-100 py-2 text-white fw-semibold">
-                                        {loading ? "Processing Pipeline Insertion..." : "Commit & Save New Item"}
+                                <div className="d-flex flex-column gap-2 mt-2">
+                                    <button 
+                                        type="submit" 
+                                        disabled={loading} 
+                                        className="btn bg-purple w-100 py-2.5 rounded-3 fw-bold d-flex align-items-center justify-content-center shadow-sm gap-2" >
+                                        {loading ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                                Inserting Asset Record...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="bi bi-check-circle-fill"></i>
+                                                Commit & Save Asset
+                                            </>
+                                        )}
                                     </button>
-                                    <Link href="/Inventory/list" className="btn btn-link w-100 text-secondary text-decoration-none mt-1 small">
-                                        Discard and return
+                                    <Link href="/Inventory/list" className="btn btn-light border w-100 py-2 rounded-3 text-secondary small fw-medium text-center">
+                                        Discard Changes
                                     </Link>
                                 </div>
+
                             </div>
                         </div>
                     </form>

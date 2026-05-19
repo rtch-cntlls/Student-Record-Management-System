@@ -20,8 +20,7 @@ export default function IssuanceCards() {
     const fetchIssuanceStats = async () => {
       try {
         setLoading(true);
-        
-        // Fetch items including created_at to filter and compute monthly trends
+
         const { data, error } = await supabase
           .from('issuance') 
           .select('id, due_date, return_date, condition_on_return, created_at');
@@ -38,12 +37,10 @@ export default function IssuanceCards() {
           const prevMonth = lastMonthDate.getMonth();
           const prevMonthYear = lastMonthDate.getFullYear();
 
-          // Current Month tallies
           let activeLoans = 0;
           let overdueLoans = 0;
           let totalReturnedLogs = 0;
 
-          // Previous Month tallies (for growth calculation)
           let prevActiveLoans = 0;
           let prevOverdueLoans = 0;
           let prevReturnedLogs = 0;
@@ -53,8 +50,7 @@ export default function IssuanceCards() {
             const isPrevMonth = itemDate.getMonth() === prevMonth && itemDate.getFullYear() === prevMonthYear;
             
             const isReturned = !!record.return_date || record.condition_on_return !== null;
-            
-            // --- Current Active & Overdue calculations ---
+
             if (!isReturned) {
               activeLoans++;
               if (record.due_date && new Date(record.due_date) < now) {
@@ -62,12 +58,10 @@ export default function IssuanceCards() {
               }
             }
 
-            // --- Historical Returns calculations ---
             if (isReturned) {
               totalReturnedLogs++;
             }
 
-            // --- Track past values strictly initiated during previous month context ---
             if (isPrevMonth) {
               if (!isReturned) {
                 prevActiveLoans++;

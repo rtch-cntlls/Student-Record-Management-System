@@ -17,7 +17,7 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
         .from('maintenance')
         .select(`
           *,
-          inventory ( name, image )
+          inventory ( name, image, quantity )
         `);
 
       if (activeTab === 'pending') {
@@ -75,7 +75,7 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
         cancelButtonColor: "#6b7280",
         reverseButtons: true,
       });
-
+      
       if (result.isConfirmed) {
         const { error } = await supabase
           .from('maintenance')
@@ -83,7 +83,20 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
           .eq('id', logId);
 
         if (!error) {
-          Swal.fire({ icon: 'success', title: 'Asset In Repair Shop', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: 'Asset In Repair Shop',
+            text: 'The asset timeline has shifted to In Repair status.',
+            timer: 2000,
+            showConfirmButton: false,
+            iconColor: '#22c55e',
+            background: '#ffffff',
+            customClass: {
+              popup: 'rounded border-0 shadow-lg px-3 py-3',
+              title: 'fw-bold text-dark fs-6 mb-1',
+              htmlContainer: 'text-muted small m-0'
+            }
+          });
           loadData();
         }
       }
@@ -128,6 +141,27 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
 
       if (formValues) {
         try {
+
+          const { data: invData, error: fetchError } = await supabase
+            .from('inventory')
+            .select('quantity')
+            .eq('id', inventoryId)
+            .single();
+
+          if (fetchError) throw fetchError;
+
+          const { data: maintData, error: maintFetchError } = await supabase
+            .from('maintenance')
+            .select('quantity_under_repair')
+            .eq('id', logId)
+            .single();
+
+          if (maintFetchError) throw maintFetchError;
+
+          const maintenanceQty = maintData?.quantity || 1; 
+          const originalStockQty = invData?.quantity || 0;
+          const calculatedNewStockValue = originalStockQty + maintenanceQty;
+
           await supabase.from('maintenance').update({
             status: 'Resolved',
             repair_action: formValues.action,
@@ -135,9 +169,25 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
             completion_date: new Date().toISOString()
           }).eq('id', logId);
 
-          await supabase.from('inventory').update({ status: 'Available' }).eq('id', inventoryId);
+          await supabase.from('inventory').update({ 
+            status: 'Available',
+            quantity: calculatedNewStockValue 
+          }).eq('id', inventoryId);
 
-          Swal.fire({ icon: "success", title: "Asset Restored Successfully", timer: 1500, showConfirmButton: false });
+          Swal.fire({ 
+            icon: "success", 
+            title: "Asset Restored", 
+            text: `Successfully added ${maintenanceQty} unit(s) back to inventory stock.`,
+            timer: 2500, 
+            showConfirmButton: false,
+            iconColor: '#22c55e',
+            background: '#ffffff',
+            customClass: {
+              popup: 'rounded border-0 shadow-lg px-3 py-3',
+              title: 'fw-bold text-dark fs-6 mb-1',
+              htmlContainer: 'text-muted small m-0'
+            }
+          });
           loadData();
         } catch (err) {
           Swal.fire("Action Blocked", err.message, "error");
@@ -151,9 +201,7 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
       title: "Asset Disposal Audit Log",
       html: `
         <p class="text-muted small mb-4" style="font-size: 12px">Permanently remove this asset from inventory database tracking. Select a classification:</p>
-        
         <div id="swal-disposal-options" class="d-flex flex-column gap-2 text-start mx-auto mb-4" style="max-width: 400px;">
-    
           <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative active" data-value="Broken Beyond Repair" style="cursor: pointer;">
             <input type="radio" name="swal-disposal-reason" value="Broken Beyond Repair" checked class="form-check-input flex-shrink-0 m-0" style="accent-color: #dc3545;">
             <div>
@@ -161,7 +209,6 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
               <span class="text-muted" style="font-size: 11px;">Physical or structural damage rendering the asset completely unusable.</span>
             </div>
           </label>
-    
           <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative" data-value="Stolen" style="cursor: pointer;">
             <input type="radio" name="swal-disposal-reason" value="Stolen" class="form-check-input flex-shrink-0 m-0" style="accent-color: #dc3545;">
             <div>
@@ -169,28 +216,10 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
               <span class="text-muted" style="font-size: 11px;">Asset cannot be located, unaccounted for, or confirmed stolen.</span>
             </div>
           </label>
-    
-          <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative" data-value="Sold" style="cursor: pointer;">
-            <input type="radio" name="swal-disposal-reason" value="Sold" class="form-check-input flex-shrink-0 m-0" style="accent-color: #0d6efd;">
-            <div>
-              <strong class="d-block text-dark small fw-bold">Liquidated / Sold</strong>
-              <span class="text-muted" style="font-size: 11px;">Offloaded through official asset liquidation or external sale channels.</span>
-            </div>
-          </label>
-    
-          <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative" data-value="Donated" style="cursor: pointer;">
-            <input type="radio" name="swal-disposal-reason" value="Donated" class="form-check-input flex-shrink-0 m-0" style="accent-color: #198754;">
-            <div>
-              <strong class="d-block text-dark small fw-bold">Donated Out</strong>
-              <span class="text-muted" style="font-size: 11px;">Transferred to a charitable organization, school, or community group.</span>
-            </div>
-          </label>
-    
         </div>
-    
         <div class="text-start mx-auto" style="max-width: 400px;">
           <label class="form-label fw-bold text-dark mb-1" style="font-size:12px">Audit Trail Remarks / Reason</label>
-          <textarea id="swal-disposal-notes" class="form-control form-control-sm border rounded-3 p-2" rows="2" placeholder="Provide approval code, transaction references, or tracking details..." style="font-size: 13px;"></textarea>
+          <textarea id="swal-disposal-notes" class="form-control form-control-sm border rounded-3 p-2" rows="2" placeholder="Provide details..." style="font-size: 13px;"></textarea>
         </div>
       `,
       focusConfirm: false,
@@ -199,29 +228,6 @@ export function useMaintenance(itemsPerPage = 10, activeTab = 'pending') {
       confirmButtonColor: "#dc3545",
       cancelButtonText: "Cancel",
       reverseButtons: true,
-      didOpen: () => {
-
-        const container = document.getElementById('swal-disposal-options');
-        const cards = container.querySelectorAll('.swal-card-option');
-        
-        cards.forEach(card => {
-          card.addEventListener('click', () => {
-            cards.forEach(c => c.classList.remove('active', 'border-danger', 'border-primary', 'border-success', 'shadow-sm'));
-            card.classList.add('active', 'shadow-sm');
-
-            const radio = card.querySelector('input[type="radio"]');
-            radio.checked = true;
-
-            if (radio.value === 'Broken Beyond Repair' || radio.value === 'Stolen') {
-              card.classList.add('border-danger');
-            } else if (radio.value === 'Sold') {
-              card.classList.add('border-primary');
-            } else if (radio.value === 'Donated') {
-              card.classList.add('border-success');
-            }
-          });
-        });
-      },
       preConfirm: () => {
         return {
           reason: document.querySelector('input[name="swal-disposal-reason"]:checked').value,

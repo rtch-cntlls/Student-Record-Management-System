@@ -45,7 +45,6 @@ export default function Header() {
     const titles = {
       "INV Administrator": {
         "dashboard": "Inventory Dashboard Overview",
-        "list": "Inventory Item List",
       },
       "Administrator": {
         "dashboard": "System Administration Dashboard",

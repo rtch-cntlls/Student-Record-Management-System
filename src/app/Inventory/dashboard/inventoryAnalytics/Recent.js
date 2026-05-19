@@ -16,7 +16,7 @@ export default function Recent() {
                     .from('inventory')
                     .select('*')
                     .order('created_at', { ascending: false })
-                    .limit(2);
+                    .limit(4);
 
                 if (error) throw error;
                 setItems(data || []);

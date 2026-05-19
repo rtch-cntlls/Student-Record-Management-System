@@ -5,15 +5,28 @@ import Sidebar from "../../../components/sidebar";
 import Header from "../../../components/header";
 import Link from "next/link";
 import { useIssuance } from "../../hooks/useIssuance";
+import ReturnDetailsModal from "./View";
 
 export default function IssuancePage() {
-
   const [activeTab, setActiveTab] = useState('active');
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const {
     currentItems, loading, searchQuery, setSearchQuery, selectedDept,
     setSelectedDept, departments, currentPage, setCurrentPage, totalPages, handleReturn,
   } = useIssuance(10, activeTab);
+
+  const handleOpenDetails = (item) => {
+    setSelectedItem(item);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseDetails = () => {
+    setSelectedItem(null);
+    setIsModalOpen(false);
+  };
 
   return (
     <div className="d-flex min-vh-100">
@@ -22,17 +35,19 @@ export default function IssuancePage() {
         <Header />
         
         <div className="p-4">
+
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div>
               <h5 className="fw-bold mb-0 text-custom">
                 <i className="bi bi-journal-text me-2"></i>
-                Issuance & Borrowing</h5>
+                Issuance & Borrowing
+              </h5>
               <p className="text-muted small mb-0">Track school assets currently in possession of staff/students</p>
             </div>
            
             <Link href="/Inventory/issuance/Create">
               <button className="btn bg-purple btn-sm shadow-sm text-white" style={{fontSize: '12px'}}>
-                <i className="bi bi-plus-circle me-2"></i>New Issue Request
+                <i className="bi bi-person-plus-fill me-2"></i>New Issue Request
               </button>
             </Link>
           </div>
@@ -54,7 +69,7 @@ export default function IssuancePage() {
             </div>
 
             <div className="d-flex gap-2">
-              <div className="position-relative" style={{ maxWidth: "300px", width: "100%" }}>
+              <div className="position-relative" style={{ maxWidth: "350px", width: "100%" }}>
                 <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2 me-3 text-muted"></i>
                 <input 
                   type="text" 
@@ -78,24 +93,21 @@ export default function IssuancePage() {
               <table className="table align-middle mb-0" style={{ fontSize: '13px' }}>
                 <thead className="bg-light text-uppercase">
                   <tr>
-                    <th className="ps-4 py-3 text-secondary small fw-bold" style={{ width: '30%' }}>Item Details</th>
-                    <th className="py-3 text-secondary small fw-bold" style={{ width: '20%' }}>Borrower</th>
+                    <th className="ps-4 py-3 text-secondary small fw-bold" style={{ width: '25%' }}>Item Details</th>
+                    <th className="py-3 text-secondary small fw-bold" style={{ width: '25%' }}>Borrower</th>
+                    <th className="py-3 text-secondary small fw-bold" style={{ width: '10%' }}>QTY</th>
                     <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Department</th>
-                    <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Issued Date</th>
                     
                     {activeTab === 'active' ? (
-                      <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Due Date</th>
+                      <>
+                        <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Issued Date</th>
+                        <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Due Date</th>
+                      </>
                     ) : (
-                      <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Returned Date</th>
+                      <th className="py-3 text-secondary small fw-bold" style={{ width: '20%' }}>Returned Date</th>
                     )}
                     
-                    {activeTab === 'history' && (
-                      <th className="py-3 text-secondary small fw-bold" style={{ width: '15%' }}>Condition</th>
-                    )}
-                    
-                    {activeTab === 'active' && (
-                      <th className="py-3 text-secondary small fw-bold text-end pe-4" style={{ width: '10%' }}>Action</th>
-                    )} 
+                    <th className="py-3 text-secondary small fw-bold text-end pe-4" style={{ width: '10%' }}>Action</th>
                   </tr>
                 </thead>
                 <tbody className="border-0">
@@ -123,13 +135,6 @@ export default function IssuancePage() {
                   ) : currentItems.map(item => {
                     const isOverdue = activeTab === 'active' && new Date(item.due_date) < new Date();
 
-                    const conditionColors = {
-                      Good: "bg-success-subtle text-success border border-success-subtle",
-                      Damaged: "bg-warning-subtle text-warning border border-warning-subtle",
-                      Lost: "bg-danger-subtle text-danger border border-danger-subtle"
-                    };
-                    const badgeClass = conditionColors[item.condition_on_return] || "bg-light text-secondary border";
-
                     return (
                       <tr key={item.id} className="border-bottom align-middle hover-row">
                         <td className="ps-4 py-3">
@@ -143,57 +148,68 @@ export default function IssuancePage() {
                             />
                             <div className="d-flex flex-column" style={{ maxWidth: '220px' }}>
                               <span className="fw-semibold text-dark text-truncate">{item.inventory?.name || "Unknown Asset"}</span>
-                              <span className="text-muted small text-truncate">ID: #{item.inventory_id}</span>
+                              <span className="text-muted small text-truncate">ID: #{item.inventory_id.substring(0,8)}...</span>
                             </div>
                           </div>
                         </td>
+
                         <td className="text-dark fw-medium">
                           <div className="d-flex align-items-center">
-                            <div className="bg-purple text-dark rounded-circle d-flex align-items-center justify-content-center me-2" style={{ width: '22px', height: '22px', fontSize: '0.65rem' }}>
-                              <i className="bi bi-person"></i>
-                            </div>
+                              <i className="bi bi-person-circle fs-5 me-2"></i>
                             <span>{item.borrower_name || "Guest User"}</span>
                           </div>
                         </td>
+
                         <td>
-                          <span className="badge bg-light text-secondary border fw-medium px-2 py-1" style={{ fontSize: '11px', borderRadius: '4px' }}>
+                          <span className="text-custom fw-bold px-2 py-1" style={{ fontSize: '11px' }}>
+                            {item.quantity_issued }
+                          </span>
+                        </td>
+
+                        <td>
+                          <span className="badge bg-purple text-secondary border fw-medium px-2 py-1" style={{ fontSize: '12px', borderRadius: '4px' }}>
                             {item.department}
                           </span>
                         </td>
-                        <td className="text-secondary" style={{fontSize: '12px'}}>{new Date(item.issue_date).toLocaleDateString(undefined)}</td>
 
-                        <td>
-                          {activeTab === 'active' ? (
-                            <span className={`d-inline-flex align-items-center ${isOverdue ? 'text-danger' : 'text-primary'}`}
-                              style={{ fontSize: '11px' }}>
-                              {new Date(item.due_date).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-                              {isOverdue && <i className="bi bi-exclamation-circle-fill ms-1" title="Overdue Submission"></i>}
-                            </span>
-                          ) : (
-                            <span className="text-success" style={{fontSize: '12px'}}>
-                              {item.return_date ? new Date(item.return_date).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Processed'}
-                            </span>
-                          )}
-                        </td>
-
-                        {activeTab === 'history' && (
+                        {activeTab === 'active' ? (
+                          <>
+                            <td className="text-secondary" style={{fontSize: '12px'}}>
+                              {new Date(item.issue_date).toLocaleDateString(undefined)}
+                            </td>
+                            <td>
+                              <span className={`d-inline-flex align-items-center ${isOverdue ? 'text-danger' : 'text-primary'}`} style={{ fontSize: '11px' }}>
+                                {new Date(item.due_date).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                                {isOverdue && <i className="bi bi-exclamation-circle-fill ms-1" title="Overdue Submission"></i>}
+                              </span>
+                            </td>
+                          </>
+                        ) : (
                           <td>
-                            <span className={`badge px-2 py-1 rounded-3 bg-purple`} style={{ fontSize: '11px' }}>
-                              {item.condition_on_return || "Unassigned"}
+                            <span className="text-success fw-medium" style={{fontSize: '12px'}}>
+                              {item.return_date ? new Date(item.return_date).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Processed'}
                             </span>
                           </td>
                         )}
 
                         <td className="pe-4 py-3 text-end">
-                          {activeTab === 'active' && (
+                          {activeTab === 'active' ? (
                             <button 
-                              onClick={() => handleReturn(item.id, item.inventory_id)}
+                              onClick={() => handleReturn(item.id, item.inventory_id, item.quantity_issued)}
                               className={`btn btn-sm px-3 d-inline-flex align-items-center justify-content-center transition-all ${
                                 isOverdue ? 'btn-danger shadow-sm' : 'bg-purple'
                               }`}
                               style={{ fontSize: '12px', borderRadius: '5px', height: '30px' }} >
                               <i className="bi bi-arrow-return-left me-2"></i>
                               Return
+                            </button>
+                          ) : (
+                            <button 
+                              onClick={() => handleOpenDetails(item)}
+                              className="btn btn-sky btn-sm rounded-pill px-2 d-inline-flex align-items-center justify-content-center"
+                              style={{ fontSize: '11px',  height: '28px' }} >
+                              <i className="bi bi-info-circle me-1"></i>
+                               Details
                             </button>
                           )}
                         </td>
@@ -230,6 +246,12 @@ export default function IssuancePage() {
           </div>
         </div>
       </div>
+
+      <ReturnDetailsModal 
+        isOpen={isModalOpen}
+        onClose={handleCloseDetails}
+        item={selectedItem}
+      />
     </div>
   );
 }

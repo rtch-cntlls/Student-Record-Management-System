@@ -14,6 +14,7 @@ export const fetchIssuancesByStatus = async (statusType) => {
       due_date, 
       status,
       return_date,
+      quantity_issued,
       condition_on_return,
       inventory ( name, image )
     `);
@@ -29,52 +30,46 @@ export const fetchIssuancesByStatus = async (statusType) => {
   return data || [];
 };
 
-export const processItemReturn = async (issuanceId, inventoryId, conditionOnReturn = "Good") => {
+export const processItemReturn = async (issuanceId, inventoryId, conditionOnReturn, totalIssued, goodQty, problemQty) => {
   const returnDate = new Date().toISOString();
+
+  const displayCondition = problemQty > 0 
+    ? `${conditionOnReturn} (Good: ${goodQty}, Broken: ${problemQty})` 
+    : conditionOnReturn;
 
   const { error: issuanceError } = await supabase
     .from("issuance")
     .update({ 
       status: "Returned",
-      condition_on_return: conditionOnReturn,
+      condition_on_return: displayCondition,
       return_date: returnDate
     })
     .eq("id", issuanceId);
 
   if (issuanceError) throw issuanceError;
 
-  let nextInventoryStatus = "Available";
-  
-  if (conditionOnReturn === "Damaged") {
-    nextInventoryStatus = "Under Maintenance";
-  } else if (conditionOnReturn === "Lost") {
-    nextInventoryStatus = "Lost";
+  if (goodQty > 0) {
+    const { error: rpcError } = await supabase.rpc("increment_inventory_stock", { 
+      row_id: inventoryId, 
+      quantity_to_add: Number(goodQty) 
+    });
+    if (rpcError) throw rpcError;
   }
 
-  const { error: inventoryError } = await supabase
-    .from("inventory")
-    .update({ status: nextInventoryStatus })
-    .eq("id", inventoryId);
-
-  if (inventoryError) throw inventoryError;
-
-  if (conditionOnReturn === "Damaged") {
+  if (conditionOnReturn === "Damaged" && problemQty > 0) {
     const { error: maintenanceError } = await supabase
       .from("maintenance")
-      .insert([
-        {
-          inventory_id: inventoryId,
-          issuance_id: issuanceId,
-          issue_description: "Condition damaged upon returned.",
-          status: "Pending Inspection",
-          scheduled_date: returnDate
-        }
-      ]);
+      .insert([{
+        inventory_id: inventoryId,
+        issuance_id: issuanceId,
+        issue_description: `${problemQty} items marked as damaged upon return transaction.`,
+        status: "Pending Inspection",
+        scheduled_date: returnDate,
+        quantity_under_repair: Number(problemQty)
+      }]);
 
-    if (maintenanceError) {
-      console.error("Warning: Return processed, but failed to write maintenance log:", maintenanceError.message);
-    }
+    if (maintenanceError) throw maintenanceError;
   }
-
+  
   return true;
 };

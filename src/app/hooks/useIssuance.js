@@ -51,13 +51,16 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
     return filteredItems.slice(indexOfFirstItem, indexOfLastItem);
   }, [filteredItems, currentPage, itemsPerPage]);
 
-  const handleReturn = async (id, inventoryId) => {
-    const { value: conditionOnReturn, isConfirmed } = await Swal.fire({
+
+  const handleReturn = async (id, inventoryId, quantity) => {
+    const totalIssued = Number(quantity);
+  
+    const { value: returnData, isConfirmed } = await Swal.fire({
       title: "Log Asset Return",
       html: `
         <p class="text-muted small mb-4">Evaluate and select the physical condition of the item being returned:</p>
-        <div id="swal-condition-options" class="d-flex flex-column gap-2 text-start mx-auto" style="max-width: 400px;">
 
+        <div id="swal-condition-options" class="d-flex flex-column gap-2 text-start mx-auto" style="max-width: 400px;">
           <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative active" data-value="Good">
             <input type="radio" name="swal-condition" value="Good" checked class="form-check-input flex-shrink-0 m-0" style="accent-color: #6f42c1;">
             <div>
@@ -65,7 +68,7 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
               <span class="text-muted" style="font-size: 11px;">Normal wear, clean, and ready for immediate reissue.</span>
             </div>
           </label>
-
+          
           <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative" data-value="Damaged">
             <input type="radio" name="swal-condition" value="Damaged" class="form-check-input flex-shrink-0 m-0" style="accent-color: #6f42c1;">
             <div>
@@ -73,7 +76,7 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
               <span class="text-muted" style="font-size: 11px;">Requires technical inspection, maintenance, or repair.</span>
             </div>
           </label>
-
+          
           <label class="swal-card-option p-3 border rounded-3 d-flex align-items-center gap-3 cursor-pointer position-relative" data-value="Lost">
             <input type="radio" name="swal-condition" value="Lost" class="form-check-input flex-shrink-0 m-0" style="accent-color: #d9534f;">
             <div>
@@ -81,7 +84,20 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
               <span class="text-muted" style="font-size: 11px;">Item or primary accessories were not returned.</span>
             </div>
           </label>
-    
+        </div>
+ 
+        <div id="swal-quantity-modifier" class="mt-4 mx-auto text-start d-none" style="max-width: 400px; border-top: 1px dashed #dee2e6; padding-top: 15px;">
+          <p class="text-muted small mb-2 fw-semibold">Specify the quantity distribution (Total Issued: ${totalIssued}):</p>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label" style="font-size: 11px; font-weight: 600;">GOOD QTY</label>
+              <input type="number" id="swal-qty-good" class="form-control form-control-sm" min="0" max="${totalIssued}" value="${totalIssued}">
+            </div>
+            <div class="col-6">
+              <label id="swal-variable-label" class="form-label" style="font-size: 11px; font-weight: 600;">DAMAGED QTY</label>
+              <input type="number" id="swal-qty-problem" class="form-control form-control-sm" min="0" max="${totalIssued}" value="0">
+            </div>
+          </div>
         </div>
       `,
       showCancelButton: true,
@@ -101,6 +117,10 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
       didOpen: () => {
         const container = document.getElementById('swal-condition-options');
         const options = container.querySelectorAll('.swal-card-option');
+        const modifierBlock = document.getElementById('swal-quantity-modifier');
+        const variableLabel = document.getElementById('swal-variable-label');
+        const qtyGoodInput = document.getElementById('swal-qty-good');
+        const qtyProblemInput = document.getElementById('swal-qty-problem');
         
         options.forEach(option => {
           option.addEventListener('click', function() {
@@ -108,7 +128,28 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
             this.classList.add('active');
             
             const radio = this.querySelector('input[type="radio"]');
-            if (radio) radio.checked = true;
+            if (radio) {
+              radio.checked = true;
+              const selectedStatus = radio.value;
+  
+              if (selectedStatus === 'Good') {
+                modifierBlock.classList.add('d-none');
+                qtyGoodInput.value = totalIssued;
+                qtyProblemInput.value = 0;
+              } else {
+                modifierBlock.classList.remove('d-none');
+                qtyGoodInput.value = totalIssued - 1;
+                qtyProblemInput.value = 1;
+                
+                if (selectedStatus === 'Damaged') {
+                  variableLabel.textContent = 'DAMAGED QTY';
+                  variableLabel.className = 'form-label text-dark';
+                } else if (selectedStatus === 'Lost') {
+                  variableLabel.textContent = 'LOST QTY';
+                  variableLabel.className = 'form-label text-dark';
+                }
+              }
+            }
           });
         });
       },
@@ -118,19 +159,47 @@ export function useIssuance(itemsPerPage = 10, activeTab = 'active') {
           Swal.showValidationMessage('Please select a condition status to log this asset return');
           return false;
         }
-        return selectedRadio.value;
+  
+        const status = selectedRadio.value;
+        const goodQty = parseInt(document.getElementById('swal-qty-good').value) || 0;
+        const problemQty = parseInt(document.getElementById('swal-qty-problem').value) || 0;
+
+        if (status !== 'Good') {
+          if (goodQty < 0 || problemQty < 0) {
+            Swal.showValidationMessage('Quantities cannot be negative numbers');
+            return false;
+          }
+          if (goodQty + problemQty !== totalIssued) {
+            Swal.showValidationMessage(`The combined quantities (${goodQty} + ${problemQty}) must equal total items: ${totalIssued}`);
+            return false;
+          }
+          if (problemQty === 0) {
+            Swal.showValidationMessage(`You selected ${status}, but the specified ${status} quantity is 0.`);
+            return false;
+          }
+        }
+  
+        return {
+          conditionOnReturn: status,
+          goodQuantity: status === 'Good' ? totalIssued : goodQty,
+          problemQuantity: status === 'Good' ? 0 : problemQty
+        };
       }
     });
-
-    if (isConfirmed && conditionOnReturn) {
+  
+    if (isConfirmed && returnData) {
       try {
-        await processItemReturn(id, inventoryId, conditionOnReturn);
-
+        const { conditionOnReturn, goodQuantity, problemQuantity } = returnData;
+  
+        await processItemReturn(id, inventoryId, conditionOnReturn, totalIssued, goodQuantity, problemQuantity);
+  
         Swal.fire({
           icon: "success",
           iconColor: "#22c55e",
           title: "Return Processed",
-          html: `The item state has been logged as <strong>${conditionOnReturn}</strong> and updated in inventory logs.`,
+          html: conditionOnReturn === 'Good' 
+            ? `All <strong>${totalIssued}</strong> items logged safely as <strong>Good</strong>.`
+            : `Logged <strong>${goodQuantity} Good</strong> and <strong>${problemQuantity} ${conditionOnReturn}</strong> assets.`,
           background: "#ffffff",
           timer: 3000,
           timerProgressBar: true,

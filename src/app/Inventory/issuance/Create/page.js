@@ -14,21 +14,24 @@ export default function CreateIssuance() {
   const [loading, setLoading] = useState(false);
   const [availableItems, setAvailableItems] = useState([]);
   const [showNote, setShowNote] = useState(true);
+  const [selectedItemMaxQty, setSelectedItemMaxQty] = useState(0); // Tracks current stock max limit
   
   const [formData, setFormData] = useState({
     inventory_id: "",
     borrower_name: "",
     department: "",
     due_date: "",
-    condition_on_issue: "Excellent"
+    condition_on_issue: "Excellent",
+    quantity_issued: 1 // Default to borrowing at least 1
   });
 
   useEffect(() => {
     const fetchData = async () => {
+      // Added 'quantity' to the selected fields
       const { data: items } = await supabase
         .from('inventory')
-        .select('id, name, category, status')
-        .eq('status', 'Available');
+        .select('id, name, category, status, quantity')
+        .gt('quantity', 0); // Only fetch items that actually have stock left
 
       if (items) {
         setAvailableItems(items);
@@ -37,8 +40,13 @@ export default function CreateIssuance() {
     fetchData();
   }, [supabase]);
 
-  const handleItemSelect = (itemId) => {
-    setFormData({ ...formData, inventory_id: itemId });
+  const handleItemSelect = (item) => {
+    setSelectedItemMaxQty(item.quantity);
+    setFormData({ 
+      ...formData, 
+      inventory_id: item.id,
+      quantity_issued: formData.quantity_issued > item.quantity ? item.quantity : formData.quantity_issued
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -54,18 +62,35 @@ export default function CreateIssuance() {
       return;
     }
 
+    if (formData.quantity_issued > selectedItemMaxQty) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Insufficient Stock',
+        text: `You cannot borrow ${formData.quantity_issued} items. Only ${selectedItemMaxQty} available.`,
+        confirmButtonColor: '#6366f1'
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
+
       const { error: issuanceError } = await supabase
         .from('issuance')
         .insert([{ ...formData, status: 'Issued' }]);
 
       if (issuanceError) throw issuanceError;
 
+      const nextStockValue = selectedItemMaxQty - formData.quantity_issued;
+      const nextStatusValue = nextStockValue === 0 ? 'Out of Stock' : 'Available';
+
       const { error: updateError } = await supabase
         .from('inventory')
-        .update({ status: 'In Use' })
+        .update({ 
+          quantity: nextStockValue,
+          status: nextStatusValue 
+        })
         .eq('id', formData.inventory_id);
 
       if (updateError) throw updateError;
@@ -73,7 +98,7 @@ export default function CreateIssuance() {
       await Swal.fire({
         icon: 'success',
         title: 'Issuance Confirmed',
-        text: 'The item has been marked as issued and the inventory status has been updated.', 
+        text: 'The item has been marked as issued and the inventory quantity has been updated.', 
         background: '#ffffff',
         iconColor: '#6366f1',
         timer: 2500,
@@ -166,7 +191,7 @@ export default function CreateIssuance() {
                                 borderColor: isSelected ? '#6366f1' : '#e0e0e0',
                                 boxShadow: isSelected ? '0 2px 4px rgba(99, 102, 241, 0.1)' : 'none'
                               }}
-                              onClick={() => handleItemSelect(item.id)} >
+                              onClick={() => handleItemSelect(item)} >
                               <div className="d-flex align-items-center gap-3">
                                 <div className="text-primary fs-5 d-flex align-items-center">
                                   <i className={`bi ${isSelected ? 'bi-check-circle-fill text-indigo' : 'bi-circle text-muted'}`}></i>
@@ -176,7 +201,11 @@ export default function CreateIssuance() {
                                   <span className="text-muted small d-block" style={{ fontSize: '11px' }}>Category: {item.category}</span>
                                 </div>
                               </div>
-                              <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style={{ fontSize: '10px', padding: '5px 10px' }}>Available</span>
+                              <div className="text-end">
+                                <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill mb-1 d-inline-block" style={{ fontSize: '10px', padding: '5px 10px' }}>
+                                  In Stock: {item.quantity}
+                                </span>
+                              </div>
                             </div>
                           );
                         })
@@ -185,7 +214,30 @@ export default function CreateIssuance() {
                   </div>
 
                   <div className="row g-3 mt-auto">
-                    <div className="col-md-6">
+                    <div className="col-md-4">
+                      <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Quantity to Borrow</label>
+                      <input 
+                        required
+                        type="number"
+                        min="1"
+                        max={selectedItemMaxQty || undefined} 
+                        className="form-control border-1 bg-white p-2.5 shadow-sm-hover"
+                        style={{ fontSize: '14px' }}
+                        disabled={!formData.inventory_id}
+
+                        value={formData.quantity_issued ?? ""}
+
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData({
+                            ...formData,
+                            quantity_issued: val === "" ? "" : parseInt(val, 10)
+                          });
+                        }}
+                      />
+                    </div>
+
+                    <div className="col-md-4">
                       <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Condition on Outtake</label>
                       <select 
                         className="form-select border-1 bg-white p-2.5 shadow-sm-hover"
@@ -199,7 +251,7 @@ export default function CreateIssuance() {
                       </select>
                     </div>
                     
-                    <div className="col-md-6">
+                    <div className="col-md-4">
                       <label className="form-label text-dark fw-semibold mb-1" style={{ fontSize: '13px' }}>Return Due Date</label>
                       <input 
                         required

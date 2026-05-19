@@ -4,15 +4,19 @@ import Sidebar from "../../../components/sidebar";
 import Header from "../../../components/header";  
 
 import Cards from "./inventoryAnalytics/Card";
+import CombinedCards from "./inventoryAnalytics/CombinedCards";
 import IssuanceCards from "./issuanceAnalytics/Card"; 
 
-import Chart from "./inventoryAnalytics/CategoryChart";
+import CategoryChart from "./inventoryAnalytics/CategoryChart";
 import CombinedInventoryTrends from "./inventoryAnalytics/CombinedInventoryTrends";
 import RecentIssuance from "./issuanceAnalytics/RecentIssuance"; 
 
 import Recent from "./inventoryAnalytics/Recent";
 import StatusDoughnutChart from "./inventoryAnalytics/StatusDoughnutChart";
 import DepartmentChart from "./issuanceAnalytics/DepartmentChart"; 
+import MaintenanceChart from "./maintenanceAnalytics/MaintenanceChart"; 
+
+import SupplierExpenseChart from "./supplierAnalytics/SupplierExpenseChart";
 
 export default function Dashboard() {
   return (
@@ -28,23 +32,29 @@ export default function Dashboard() {
             <div className="col-lg-8">
 
               <div className="mb-4">
-                <section className="mb-3">
+                <section className="">
                   <Cards />
                 </section>
+                <div className="">
+                  <IssuanceCards />
+                </div>
+                <div className="mb-2">
+                  <CombinedCards />
+                </div>
                 <div className="w-100">
-                  <Chart />
+                  <RecentIssuance />
                 </div>
               </div>
 
               <div>
-                <div className="w-100 mb-3">
+                <div className="w-100 mb-3 mt-3">
                   <CombinedInventoryTrends />
                 </div>
-                <section className="mb-3">
-                  <IssuanceCards />
-                </section>
                 <div className="mt-3">
-                  <RecentIssuance />
+                  <CategoryChart />
+                </div>
+                <div className="mt-3">
+                  <SupplierExpenseChart />
                 </div>
               </div>
 
@@ -54,6 +64,7 @@ export default function Dashboard() {
 
               <div className="d-flex flex-column gap-4">
                 <Recent />
+                <MaintenanceChart />
                 <StatusDoughnutChart />
                 <DepartmentChart />
               </div>
