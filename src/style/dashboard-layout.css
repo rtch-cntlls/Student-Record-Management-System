@@ -1,0 +1,63 @@
+.sidebar {
+  width: 248px;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+  z-index: 1040;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+@media (min-width: 992px) {
+  .sidebar {
+    position: sticky !important;
+    transform: none;
+  }
+}
+
+
+.sidebar-backdrop {
+  z-index: 1030;
+}
+
+.brand-bar,
+.topbar {
+  height: 60px;
+}
+
+.topbar {
+  backdrop-filter: blur(8px);
+  z-index: 1020;
+}
+
+.brand-sub,
+.nav-label,
+.user-role {
+  font-size: 0.7rem;
+}
+
+.nav-label {
+  letter-spacing: 0.06em;
+}
+
+.nav-link{
+  font-size: 0.85rem;
+}
+
+.avatar-circle {
+  width: 30px;
+  height: 30px;
+}
+
+.content-wrap {
+  max-width: 1440px;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+  --bs-nav-pills-link-active-bg: #dcfce7;
+  --bs-nav-pills-link-active-color: #063d1b;
+  background-color: #dcfce7;
+  color: #05650d;
+}

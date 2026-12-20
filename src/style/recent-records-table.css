@@ -1,0 +1,21 @@
+.student-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.records-table th {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #808080;
+}
+
+
+.records-table thead,
+.records-table thead tr,
+.records-table thead th {
+  border-bottom-width: 0;
+  border-bottom-color: transparent;
+}
