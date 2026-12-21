@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: 'SRMS — Form 137 Records',
+  title: 'SRMS - Form 137 Records',
   description: 'Student Records Management System',
   icons: {
     icon: '/images/secondary.png',
