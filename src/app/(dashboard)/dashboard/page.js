@@ -96,35 +96,25 @@ export default async function DashboardPage() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-2 border-bottom">
+      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3">
         <div>
-          <div className="d-flex align-items-center gap-2">
-            <h2 className="h5 fw-semibold text-dark mb-0">Records Overview</h2>
-            {profile?.role && (
-              <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle text-uppercase fw-medium">
-                {profile.role}
-              </span>
-            )}
-          </div>
-          <p className="text-secondary small mb-0 mt-1">
-            Signed in as{' '}
-            <span className="fw-medium text-dark">
-              {profile?.full_name || user?.email}
-            </span>
+          <h2 className="h5 fw-semibold text-dark mb-1">Records Overview</h2>
+          <p className="text-secondary small mb-0">
+            Track Form 137 intake, archived files, and release logs.
           </p>
         </div>
 
         <div className="d-flex align-items-center gap-2">
           <Link
             href="/list"
-            className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+            className="btn btn-outline-secondary btn-sm rounded-4 d-inline-flex align-items-center gap-1 px-3"
           >
             <Upload size={14} />
             <span>Manage Records</span>
           </Link>
           <Link
             href="/release"
-            className="btn btn-success btn-sm d-inline-flex align-items-center gap-1"
+            className="btn btn-success btn-sm rounded-4 d-inline-flex align-items-center gap-1 px-3"
           >
             <span>Release Form 137</span>
             <ArrowUpRight size={14} />
@@ -132,7 +122,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="row g-3">
+      <div className="row g-3 mb-2">
         {kpis.map((item) => (
           <div key={item.label} className="col-12 col-sm-6 col-xl-3">
             <FolderStatCard {...item} />
@@ -140,7 +130,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="row g-3">
+      <div className="row g-4">
         <div className="col-12 col-xl-7">
           <RecentRecordsTable records={recentRecords ?? []} />
         </div>

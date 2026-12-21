@@ -45,8 +45,8 @@ function formatDate(value) {
 
 export default function RecentRecordsTable({ records = [] }) {
     return (
-        <div className="card bg-white border-0 rounded-3 h-100 p-3">
-            <div className="card-header bg-white border-bottom px-2 py-3 d-flex align-items-center justify-content-between">
+        <div className="card bg-white border-0 rounded-3 shadow-sm h-100 p-3">
+            <div className="card-header bg-white border-bottom px-2 py-2 d-flex align-items-center justify-content-between">
                 <div>
                     <h3 className="h6 fw-semibold text-dark mb-0">Recent Student Records</h3>
                     <span className="text-secondary small">Latest Form 137 updates</span>

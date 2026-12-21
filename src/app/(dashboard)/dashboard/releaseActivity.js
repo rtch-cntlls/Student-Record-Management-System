@@ -20,11 +20,11 @@ function getActionBadge(actionType) {
 
 export default function ReleaseActivityCard({ logs = [] }) {
   return (
-    <div className="card bg-white border-0 p-3 rounded-3 h-100">
-      <div className="card-header bg-white border-bottom px-2 py-3 d-flex align-items-center justify-content-between">
+    <div className="card bg-white border-0 p-3 shadow-sm rounded-3 h-100">
+      <div className="card-header bg-white border-bottom px-2 py-2 d-flex align-items-center justify-content-between">
         <div>
           <h3 className="h6 fw-semibold text-dark mb-0">Release Activity</h3>
-          <span className="text-secondary small">Audit trail from released_logs</span>
+          <span className="text-secondary small">Audit trail from released logs</span>
         </div>
       </div>
 

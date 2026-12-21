@@ -8,7 +8,6 @@ export default function FolderStatCard({
     hint,
     href,
     icon: Icon,
-    tone = 'bg-white bg-opacity-15 text-white border border-white border-opacity-25',
 }) {
     return (
         <Link
@@ -16,7 +15,7 @@ export default function FolderStatCard({
             className="folder-card d-block text-decoration-none text-white h-100"
         >
             <div className="folder-tab" aria-hidden="true" />
-            <div className="folder-body card rounded-2 border-0 text-white h-100">
+            <div className="folder-body card rounded-3 border-0 shadow-sm text-white h-100">
                 <div className="card-body p-3 p-lg-4 d-flex flex-column justify-content-between gap-1">
                     <div className="d-flex align-items-start justify-content-between gap-2">
                         <div>
