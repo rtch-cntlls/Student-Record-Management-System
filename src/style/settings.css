@@ -1,0 +1,49 @@
+.settings-shell {
+  max-width: 960px;
+}
+
+.settings-nav {
+  position: sticky;
+  top: 5rem;
+}
+
+.settings-nav-link {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-nav-link:hover {
+  color: var(--bs-dark);
+  border-left-color: var(--bs-border-color);
+}
+
+.settings-section {
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.settings-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.settings-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.settings-input {
+  border-color: var(--bs-border-color);
+  box-shadow: none !important;
+}
+
+.settings-input:focus {
+  border-color: var(--bs-dark);
+}

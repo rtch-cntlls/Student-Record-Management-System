@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export default async function ReleasePage() {
   const supabase = await createClient();
 
-  const { data: logs, error: logsError } = await supabase
+  const { data: logs, error } = await supabase
     .from('released_logs')
     .select(`
       id,
@@ -31,11 +31,11 @@ export default async function ReleasePage() {
     `)
     .order('released_at', { ascending: false });
 
-  if (logsError) {
+  if (error) {
     return (
-      <div className="py-4">
+      <div className="container-fluid py-4">
         <div className="alert alert-danger small mb-0">
-          Failed to load release logs: {logsError.message}
+          Failed to load release logs: {error.message}
         </div>
       </div>
     );
@@ -43,13 +43,11 @@ export default async function ReleasePage() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3">
-        <div>
-          <h1 className="h4 fw-semibold text-dark mb-1">Released Records</h1>
-          <p className="text-secondary small mb-0">
-            Audit log of Form 137 first releases, second releases, recipient schools, and remarks.
-          </p>
-        </div>
+      <div>
+        <h2 className="h5 fw-semibold text-dark mb-1">Released Records</h2>
+        <p className="text-secondary small mb-0">
+          Audit log of Form 137 releases, recipient schools, and remarks.
+        </p>
       </div>
 
       <ReleaseLogsLedger logs={logs ?? []} />

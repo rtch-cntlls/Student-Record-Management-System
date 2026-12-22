@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, LogOut } from 'lucide-react';
+import { Menu, X, LogOut, Calendar } from 'lucide-react';
 import { NAV_ITEMS } from './nav-items';
 import { logout } from '@/features/auth/actions';
 
-export default function DashboardShell({ userEmail, children }) {
+export default function DashboardShell({ userEmail, userName, children }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -15,7 +15,19 @@ export default function DashboardShell({ userEmail, children }) {
     pathname === href || pathname.startsWith(`${href}/`);
 
   const activeNav = NAV_ITEMS.find((item) => isActive(item.href));
-  const userInitial = userEmail ? userEmail.charAt(0).toUpperCase() : 'U';
+  const displayName = userName || userEmail?.split('@')[0] || 'Admin';
+  const userInitial = (userName || userEmail || 'A').charAt(0).toUpperCase();
+
+  const formattedDate = useMemo(
+    () =>
+      new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date()),
+    []
+  );
 
   return (
     <div className="d-flex min-vh-100 bg-body-tertiary text-dark">
@@ -104,7 +116,7 @@ export default function DashboardShell({ userEmail, children }) {
           <form action={logout}>
             <button
               type="submit"
-              className="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+              className="btn btn-outline-danger btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
             >
               <LogOut size={14} strokeWidth={1.85} />
               <span>Sign out</span>
@@ -114,24 +126,52 @@ export default function DashboardShell({ userEmail, children }) {
       </aside>
 
       <div className="flex-grow-1 d-flex flex-column min-w-0">
-        <header className="topbar sticky-top bg-white bg-opacity-75 border-bottom px-3 px-lg-4 d-flex align-items-center justify-content-between">
-          <div className="d-flex align-items-center gap-2">
+        <header className="topbar sticky-top bg-white bg-opacity-75 border-bottom px-3 px-lg-4 d-flex align-items-center justify-content-between gap-3">
+          <div className="d-flex align-items-center gap-2 min-w-0">
             <button
               type="button"
-              className="btn btn-sm btn-outline-secondary d-lg-none"
+              className="btn btn-sm btn-outline-secondary d-lg-none flex-shrink-0"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar"
             >
               <Menu size={18} />
             </button>
-            <h1 className="m-0 fs-6 fw-semibold text-dark">
+            <h1 className="m-0 fs-6 fw-semibold text-dark text-truncate">
               {activeNav?.label || 'Student Records'}
             </h1>
           </div>
 
-          <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle fw-medium px-3 py-2">
-            Form 137 Portal
-          </span>
+          <div className="d-flex align-items-center gap-3 flex-shrink-0">
+            <div className="d-none d-sm-inline-flex align-items-center gap-2 text-secondary small text-nowrap">
+              <Calendar size={14} strokeWidth={1.8} aria-hidden="true" />
+              <time dateTime={new Date().toISOString().slice(0, 10)}>
+                {formattedDate}
+              </time>
+            </div>
+
+            <div className="vr d-none d-sm-block my-2" aria-hidden="true" />
+
+            <Link
+              href="/settings"
+              className="btn btn-sm btn-light border-0 bg-transparent d-flex align-items-center gap-2 px-2 py-1 rounded-pill text-decoration-none"
+              aria-label="Profile settings"
+            >
+              <span
+                className="avatar-circle rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center fw-semibold small flex-shrink-0"
+                aria-hidden="true"
+              >
+                {userInitial}
+              </span>
+              <span className="d-none d-md-flex flex-column text-start lh-sm">
+                <span className="small fw-semibold text-dark text-nowrap">
+                  {displayName}
+                </span>
+                <span className="user-role text-secondary text-nowrap">
+                  Admin
+                </span>
+              </span>
+            </Link>
+          </div>
         </header>
 
         <main className="content-wrap flex-grow-1 p-3 p-lg-4 w-100 mx-auto">
