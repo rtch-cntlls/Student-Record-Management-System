@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import FolderStatCard from './card';
+import SyGraduatedChart from './syGraduatedChart';
+import FileCoverageChart from './fileCoverageChart';
 import RecentRecordsTable from './recentTable';
 import ReleaseActivityCard from './releaseActivity';
 
@@ -27,6 +29,7 @@ export default async function DashboardPage() {
     { data: profile },
     { data: recentLogs },
     { data: recentRecords },
+    { data: activeRecordFiles },
   ] = await Promise.all([
     supabase
       .from('student_records')
@@ -57,6 +60,10 @@ export default async function DashboardPage() {
       .select('id, full_name, sy_graduated, status, updated_at, form_137_url')
       .order('updated_at', { ascending: false, nullsFirst: false })
       .limit(5),
+    supabase
+      .from('student_records')
+      .select('sy_graduated, form_137_url')
+      .or('status.is.null,status.neq.Archived'),
   ]);
 
   const kpis = [
@@ -128,6 +135,16 @@ export default async function DashboardPage() {
             <FolderStatCard {...item} />
           </div>
         ))}
+      </div>
+
+      <div className="row g-4">
+        <div className="col-12 col-xl-8">
+          <SyGraduatedChart records={activeRecordFiles ?? []} />
+        </div>
+
+        <div className="col-12 col-xl-4">
+          <FileCoverageChart records={activeRecordFiles ?? []} />
+        </div>
       </div>
 
       <div className="row g-4">
