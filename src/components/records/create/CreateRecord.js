@@ -86,7 +86,7 @@ export default function CreateRecordSheet({ record = null, onClose }) {
           onClick={() => setInternalOpen(true)}
         >
           <Plus size={14} />
-          <span>New Record</span>
+          <span>Add New Record</span>
         </button>
       )}
 

@@ -189,3 +189,32 @@ export async function updateStudentRecord(formData) {
     return toActionErrorPayload(err);
   }
 }
+
+export async function restoreStudentRecord(id) {
+  try {
+    if (!id) {
+      throw new ValidationRecordError('Missing record ID.');
+    }
+
+    const { supabase, user } = await requireAuthenticatedUser();
+    const now = new Date().toISOString();
+
+    const { error } = await supabase
+      .from('student_records')
+      .update({
+        status: 'Verified',
+        last_updated_by: user.id,
+        updated_at: now,
+      })
+      .eq('id', id);
+
+    if (error) {
+      throw new RecordActionError(error.message, { code: 'RESTORE_FAILED' });
+    }
+
+    revalidateRecordPaths(RECORD_PATHS.mutations);
+    return { success: true };
+  } catch (err) {
+    return toActionErrorPayload(err);
+  }
+}

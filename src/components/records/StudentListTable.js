@@ -1,15 +1,17 @@
 'use client';
 
 import { useState, useMemo, useRef, useEffect, useTransition } from 'react';
+
+import CreateRecordSheet from './create/CreateRecord';
+import ReleaseRecordModal from './create/ReleaseRecord';
+
 import { archiveStudentRecord } from '@/features/records/actions';
 import { PAGE_SIZE } from '@/features/records/table-helpers';
-import CreateRecordSheet from './CreateRecord';
-import ReleaseRecordModal from './ReleaseRecord';
-import StudentFilters from './StudentFilters';
+import EmptyState from '@/components/ui/EmptyState';
+import Pagination from '@/components/ui/Pagination';
+import StudentFilters from './search/StudentFilters';
 import StudentTableHeader from './StudentTableHeader';
 import StudentTableRow from './StudentTableRow';
-import StudentTableEmptyState from './StudentTableEmptyState';
-import StudentTablePagination from './StudentTablePagination';
 import '@/style/student-list.css';
 
 export default function StudentListTable({ records = [] }) {
@@ -190,10 +192,11 @@ export default function StudentListTable({ records = [] }) {
                   <StudentTableRow key={row.id} variant="row" {...rowHandlers(row)} />
                 ))
               ) : (
-                <StudentTableEmptyState
+                <EmptyState
                   hasActiveFilters={hasActiveFilters}
                   onReset={clearFilters}
                   asRow
+                  colSpan={6}
                 />
               )}
             </tbody>
@@ -207,21 +210,23 @@ export default function StudentListTable({ records = [] }) {
               <StudentTableRow key={row.id} variant="card" {...rowHandlers(row)} />
             ))
           ) : (
-            <StudentTableEmptyState
+            <EmptyState
               hasActiveFilters={hasActiveFilters}
               onReset={clearFilters}
-              asRow={false}
             />
           )}
         </div>
 
         {filteredRecords.length > 0 && (
-          <StudentTablePagination
+          <Pagination
             isPending={isPending}
             safePage={safePage}
             totalPages={totalPages}
             totalCount={filteredRecords.length}
             onPageChange={setPage}
+            singularLabel="record"
+            pluralLabel="records"
+            ariaLabel="Records pagination"
           />
         )}
       </section>
