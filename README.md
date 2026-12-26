@@ -10,7 +10,7 @@ A simple web application for managing student Form 137 permanent records, tracki
 
 ## Tech Stack
 
-- **Framework:** Next.js (App Router, Turbopack)
+- **Framework:** Next.js
 - **Styling:** Bootstrap 5 + custom CSS
 - **Icons:** Lucide React
 - **Backend / Database / Auth / Storage:** Supabase 
